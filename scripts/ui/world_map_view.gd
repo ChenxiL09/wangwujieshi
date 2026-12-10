@@ -19,9 +19,11 @@ func _ready() -> void:
 		var id: String = area
 		var button = Button.new()
 		button.name = id
-		button.text = "去" + DistrictPlan.NAMES.get(id, HabitatPlan.NAMES.get(id, {"market":"中心街","civic":"镇务街","harbor":"临川港区","coast":"浅湾","reef":"珊瑚海","abyss":"迷雾海","star":"沉星海渊"}.get(id, id)))
+		button.text = DistrictPlan.NAMES.get(id, HabitatPlan.NAMES.get(id, {"market":"临川","civic":"镇务街","harbor":"港区","coast":"浅湾","reef":"珊瑚","abyss":"迷雾海","star":"沉星海渊"}.get(id, id)))
 		button.add_theme_font_size_override("font_size", 12)
-		button.add_theme_stylebox_override("normal", UITheme.box(Color("e3d0ab"), 6, 3))
+		var locked = _locked(id)
+		button.add_theme_stylebox_override("normal", UITheme.box(Color("c4bba5") if locked else Color("e8d4a4"), 5, 3))
+		button.tooltip_text = town.combat.life.lock_reason(id) if locked else _location_note(id)
 		button.pressed.connect(func(): destination_selected.emit(id))
 		add_child(button)
 	for key in town.state.life.campfires:
@@ -46,18 +48,23 @@ func _layout() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_style_box(UITheme.box(Color("ead9ac"), 12, 0), Rect2(Vector2.ZERO, size))
+	draw_style_box(UITheme.box(Color("e8d8ad"), 12, 0), Rect2(Vector2.ZERO, size))
+	_ink_landscape()
 	for edge in LINKS:
 		var a = _point(edge[0])
 		var b = _point(edge[1])
 		var mid = a.lerp(b, .5) + Vector2(8, -5)
-		draw_polyline(PackedVector2Array([a, mid, b]), Color("a58b58"), 2, true)
+		if _locked(edge[0]) or _locked(edge[1]):
+			draw_dashed_line(a,b,Color("9b927d"),1.25,5.0,true,true)
+		else:
+			var restored = town.state.life.revival_bundles.get("forest" if edge[0] in ["market","ranch","wild"] else "voyage", {}).get("complete",false)
+			draw_polyline(PackedVector2Array([a, mid, b]), Color("cb9745") if restored else Color("876a40"), 2.0,true)
 	for id in NODES:
 		var p = _point(id) + Vector2(0, 20)
 		var wild: bool = id in HabitatPlan.REGIONS
 		if wild:
 			var cleared = town.state.life.get("bosses", {}).get(id, {}).get("cleared", false)
-			draw_string(ThemeDB.fallback_font, p - Vector2(18, 0), "金印 · 已讨伐" if cleared else "◆ 矿 · 鱼 · ★", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("8c4137") if not cleared else UITheme.GOLD)
+			if cleared: draw_circle(p-Vector2(18,0),3,Color("b58a42"))
 		if id == town.region or (town.region == "sea" and id == town.state.life.route):
 			draw_circle(_point(id) - Vector2(0, 16), 4, Color("b64236"))
 		for key in town.state.life.get("campfires", {}):
@@ -65,3 +72,36 @@ func _draw() -> void:
 
 func _point(id: String) -> Vector2:
 	return NODES[id] * (size - Vector2(50, 40)) + Vector2(12, 16)
+
+func _locked(id: String) -> bool:
+	if id == "star": return not town.state.life.revival_bundles.get("voyage",{}).get("complete",false)
+	if id in SeaPlan.ROUTES: return town.voyage.level() < LifeCatalog.find("routes",id).level
+	return (id in HabitatPlan.REGIONS or id in ["harbor","ranch","civic"]) and not town.combat.life.is_unlocked(id)
+
+func _location_note(id: String) -> String:
+	if id in HabitatPlan.REGIONS:
+		var done = town.state.life.bosses.get(id,{}).get("cleared",false)
+		return "%s · %s\n%s · %s" % [HabitatPlan.NAMES[id],town.state.today_weather,BossSystem.STAGES[id],"金印已得" if done else "领主未破"]
+	if id in SeaPlan.ROUTES:
+		return SeaBossSystem.NAMES[id] + "\n" + ("海王印记已得" if town.voyage.data.sea_marks.has(id) else "海王未破")
+	return "点击标记目的地"
+
+func _ink_landscape() -> void:
+	for i in range(27):
+		var p = Vector2(.06+i*.016,.14+sin(i*.9)*.13) * size
+		var h = 7.0+i%5*3
+		draw_colored_polygon(PackedVector2Array([p-Vector2(15,0),p-Vector2(3,h),p+Vector2(4,-h*.51),p+Vector2(12,0)]),Color("74775c29"))
+		draw_line(p-Vector2(15,0),p-Vector2(3,h),Color("766e516a"),1,true)
+	var river = PackedVector2Array()
+	for i in range(22):
+		var t = i/21.0
+		river.append(Vector2(.53+sin(t*TAU*1.15)*.093, t*.97+.013)*size)
+	draw_polyline(river,Color("79a6a17b"),8,true)
+	draw_polyline(river,Color("b5d4be88"),2,true)
+	for i in range(4):
+		draw_set_transform(size*Vector2(.86,.90),0,Vector2(1.52,.59))
+		draw_arc(Vector2.ZERO,75+i*20,PI*.82,PI*1.83,39,Color("6d9f9b50"),2,true)
+	draw_set_transform(Vector2.ZERO)
+	for i in range(36):
+		var p = Vector2(fposmod(i*.193,.94)+.03,.59+fposmod(i*.371,.4))*size
+		draw_line(p,p+Vector2(8,0),Color("6b8c8165"),.8,true)

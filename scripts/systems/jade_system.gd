@@ -66,12 +66,16 @@ func inspect(index: int, mode: String, extra_clue: bool = false) -> String:
 		return "原石已经切割。"
 	var cfg: Dictionary = state.cfg.jade
 	var fee: int = cfg.inspect_fee if mode == "wipe" else cfg.pro_inspect_fee
+	var relation: Dictionary = state.get("civic",{}).get("relationships",{}).get("lao_zhou",{})
+	var courtesy = mode == "wipe" and CivicSystem.hearts_for(state,"lao_zhou") >= 3 and int(relation.get("wipe_day",0)) != int(state.day)
+	if courtesy: fee = 0
 	if state.cash < fee:
 		return "检测费用不足。"
 	if state.ap < 1:
 		return "今日行动点不足。"
 	state.cash -= fee
 	state.ap -= 1
+	if courtesy: relation["wipe_day"] = state.day
 	var hidden: Dictionary = item.hidden
 	var lines := []
 	if mode == "wipe":
@@ -118,6 +122,15 @@ func cut(index: int) -> String:
 		return "今日行动点不足。"
 	state.ap -= 1
 	item["cut"] = true
+	item["cut_day"] = int(state.day)
+	var home: Dictionary = state.life.home_layout
+	if home.dream=="jade" and rng.fraction("appraisal") < (.23 if "warm" in home.sets else .15):
+		item.hidden.quality = mini(5,int(item.hidden.quality)+1)
+		item.hidden.clarity = mini(5,int(item.hidden.clarity)+1)
+	if int(item.hidden.quality)<=2 or int(item.hidden.cracks)>=3:
+		var offcut = {"uid":"offcut_"+item.id,"kind":"jade_scrap","name":"切石玉料边角","species":"jade_scrap","value":2600,"rarity":1}
+		var storage: Array = state.life.bag if state.life.bag.size()<60 else state.life.warehouse
+		storage.append(offcut)
 	item["result"] = "种质 %d / 颜色 %d / 透明度 %d / 裂纹 %d" % [item.hidden.quality, item.hidden.color, item.hidden.clarity, item.hidden.cracks]
 	return ""
 
@@ -125,17 +138,24 @@ func sale_value(item: Dictionary) -> int:
 	return roundi(registry.sale_value(item)*(1.15 if state.life.revival_bundles.get("wild",{}).get("complete",false) else 1))
 
 # ---------- 出售 ----------
-func sell(index: int) -> String:
+func sell(index: int, urgent: bool = false) -> String:
 	if index < 0 or index >= state.inventory.size():
 		return "请选择仓库中的原石。"
 	var item = state.inventory[index]
 	if item.kind != "jade":
 		return "这不是原石。"
-	var val := sale_value(item)
-	var err := tx.commit("出售原石_" + item.id, val, 1, {"inventory": _remove_inventory(index)}, {"stone": item.id, "value": val})
+	if urgent and not hot_cut(item): return "急客只收刚切开的冰种以上成品。"
+	var val = urgent_offer(item) if urgent else sale_value(item)
+	var err := tx.commit(("急客买断_" if urgent else "出售原石_") + item.id, val, 0 if urgent else 1, {"inventory": _remove_inventory(index)}, {"stone": item.id, "value": val})
 	if err != "":
 		return err
 	return ""
+
+func hot_cut(item: Dictionary) -> bool:
+	return item.get("cut",false) and int(item.get("hidden",{}).get("quality",0)) >= 4 and int(item.get("cut_day",0)) == int(state.day)
+
+func urgent_offer(item: Dictionary) -> int:
+	return roundi(sale_value(item)*1.22)
 
 func _remove_inventory(index: int) -> Array:
 	var inventory: Array = state.inventory.duplicate(true)

@@ -17,9 +17,9 @@ static func boat(c: CanvasItem, point: Vector2, level: int, facing: Vector2, tim
 	var at = (point + Vector2(-span.x / 2, -span.y * 0.8 + roundi(sin(time * 2.3) * 2))).round()
 	c.draw_texture_rect_region(textures.ships, Rect2(at, span), source)
 
-static func draw(c: CanvasItem, at: Vector2, item: Dictionary, time: float = 0, zoom: float = 1, right: bool = false) -> void:
+static func draw(c: CanvasItem, at: Vector2, item: Dictionary, time: float = 0, zoom: float = 1, right: bool = false, stretch: Vector2 = Vector2.ONE, silhouette: bool = false) -> void:
 	if item.get("weapon",false):
-		weapon(c,at,item.get("species","katana"),zoom)
+		weapon(c,at,item.get("species","katana"),zoom,item.get("lantern_dye",false))
 		return
 	if item.get("shape") == "boat":
 		boat(c, at - Vector2(0, 7 * zoom), item.get("level", 1), Vector2.RIGHT, time, zoom * 0.82)
@@ -28,9 +28,9 @@ static func draw(c: CanvasItem, at: Vector2, item: Dictionary, time: float = 0, 
 	var crop = LifeCatalog.art(species)
 	var shadow_at = at.round()
 	c.draw_set_transform(shadow_at, 0, Vector2(zoom, zoom * 0.26))
-	if not item.get("unknown", false): c.draw_circle(Vector2.ZERO, 14, Color(0.1, 0.15, 0.1, 0.18))
+	if not silhouette and not item.get("unknown", false): c.draw_circle(Vector2.ZERO, 14, Color(0.1, 0.15, 0.1, 0.18))
 	var bob = roundi(sin(time * 4.0) * (1.5 if item.get("shape", "") == "fish" else 0.7))
-	c.draw_set_transform(shadow_at + Vector2(0, bob), 0, Vector2(-zoom if right else zoom, zoom))
+	c.draw_set_transform(shadow_at + Vector2(0, bob), 0, Vector2(-zoom if right else zoom, zoom) * stretch)
 	if crop.has("atlas"):
 		_draw_icon(c, crop, item, time)
 	else:
@@ -146,20 +146,21 @@ static func _object(c: CanvasItem, shape: String, species: String, color: Color,
 			c.draw_rect(Rect2(-3, -12, 8, 14), Color("886448"))
 			for x in [-12, 8]: c.draw_rect(Rect2(x, -17, 6, 8), Color("789c9c"))
 
-static func weapon(c: CanvasItem, at: Vector2, id: String, zoom: float = 1) -> void:
-	var silver = Color("ccd9cf")
+static func weapon(c: CanvasItem, at: Vector2, id: String, zoom: float = 1, lantern_dye: bool = false) -> void:
+	var silver = Color("f8c478") if lantern_dye else Color("ccd9cf")
+	var lacquer = Color("bd5748") if lantern_dye else Color("9a7046")
 	if id == "hammer":
-		c.draw_line(at,at+Vector2(8,-32)*zoom,Color("9a7046"),4*zoom)
-		c.draw_rect(Rect2(at+Vector2(-5,-35)*zoom,Vector2(26,13)*zoom),Color("8c9993"))
+		c.draw_line(at,at+Vector2(8,-32)*zoom,lacquer,4*zoom)
+		c.draw_rect(Rect2(at+Vector2(-5,-35)*zoom,Vector2(26,13)*zoom),silver if lantern_dye else Color("8c9993"))
 	elif id == "bow":
-		c.draw_arc(at-Vector2(5,18)*zoom,18*zoom,-PI/2,PI/2,16,Color("bc9561"),3*zoom)
+		c.draw_arc(at-Vector2(5,18)*zoom,18*zoom,-PI/2,PI/2,16,lacquer if lantern_dye else Color("bc9561"),3*zoom)
 		c.draw_line(at+Vector2(-5,-36)*zoom,at+Vector2(-5,0)*zoom,silver,zoom)
 	elif id == "gun":
-		c.draw_rect(Rect2(at+Vector2(-7,-20)*zoom,Vector2(30,10)*zoom),Color("a98d59"))
+		c.draw_rect(Rect2(at+Vector2(-7,-20)*zoom,Vector2(30,10)*zoom),silver if lantern_dye else Color("a98d59"))
 		c.draw_rect(Rect2(at+Vector2(-6,-12)*zoom,Vector2(8,13)*zoom),Color("765136"))
 	else:
 		for i in range(2 if id == "daggers" else 1):
 			var p = at+Vector2(i*11,-i*6)*zoom
 			c.draw_line(p,p+Vector2(14,-34 if id=="katana" else -23)*zoom,silver,3*zoom)
 			c.draw_line(p+Vector2(-2,-5)*zoom,p+Vector2(7,-2)*zoom,Color("c29851"),3*zoom)
-			c.draw_line(p,p+Vector2(-3,6)*zoom,Color("5e744d"),3*zoom)
+			c.draw_line(p,p+Vector2(-3,6)*zoom,lacquer if lantern_dye else Color("5e744d"),3*zoom)

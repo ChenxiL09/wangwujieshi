@@ -27,6 +27,12 @@ func render(page: int) -> void:
 func _do(cb: Callable, message: String = "操作完成。") -> void:
 	ui._life_act(cb, message)
 
+func _craft(cb: Callable, message: String, mode: String) -> void:
+	var err: String = cb.call()
+	ui._flash(message if err.is_empty() else err,not err.is_empty())
+	if err.is_empty(): ui.presentation.craft(mode)
+	ui._refresh()
+
 func _button(parent: Node, text: String, cb: Callable, cost: int = 0, reason: String = "") -> Button:
 	var b: Button = ui._button(text, "check", cb)
 	var blocked: String = reason if not reason.is_empty() else ui.game.life.guard(0, cost)
@@ -72,9 +78,12 @@ func _supplies() -> void:
 		_button(box, "购买 " + UITheme.money(item.price), func(): _do(func(): return ui.game.life.buy_supply(id), "补给已放进行囊。"), item.price)
 
 func _food() -> void:
-	_tabs(["昼食餐点","晚市供货"],food_tab,func(i):food_tab=i)
+	_tabs(["昼食餐点","晚市供货","出城秘膳"],food_tab,func(i):food_tab=i)
 	if food_tab==1:
 		_night_market()
+		return
+	if food_tab==2:
+		_expedition_kitchen()
 		return
 	var d = ui.game.life.data
 	ui._note(ui.content, "leaf", "好好吃饭，也是生活的一部分", "饱食 %d / 100 · 精力 %d / 100。饥饿持续降低健康，生病后行动更费力。" % [d.hunger, d.energy])
@@ -90,29 +99,60 @@ func _clinic() -> void:
 	var d = ui.game.life.data
 	ui._note(ui.content, "plus", "杏林医院 · 问诊", "健康 %d / 100 · %s\n治疗恢复健康并解除疾病，进食负责恢复饱食，二者需要分别照顾。" % [d.health, "生病中：体力消耗增加 40%" if d.sick else "目前没有疾病"])
 	_button(ui.content, "接受治疗  " + UITheme.money(ui.game.life.treatment_price()), func(): _do(ui.game.life.heal, "治疗完成。记得按时吃饭和休息。"), ui.game.life.treatment_price())
+	if CivicSystem.hearts_for(ui.game.state,"herbalist") >= 4:
+		_button(ui.content,"纸符替身 · ¥75",func():_do(func():return ui.game.life.buy_remedy(true),"纸符会挡下一次致命伤。"),7500)
+		_button(ui.content,"解毒香囊 · ¥38",func():_do(func():return ui.game.life.buy_remedy(false),"香囊会缓解下一次毒兽伤害。"),3800)
 	var dressing = _tile(ui.content, {"name": "野外伤口包扎", "species": "firstaid", "shape": "food"}, "恢复 22 点健康。生病时需要接受完整治疗。")
 	_button(dressing, "包扎擦伤  ¥45.00", func(): _do(ui.game.life.dress_wounds, "伤口包扎好了，已恢复一些健康。"), 4500, "目前健康已满" if d.health >= 100 else "")
 
+func _expedition_kitchen() -> void:
+	var life: LifeSystem = ui.game.life
+	ui._note(ui.content,"wheat","谷仓与行囊都能备菜","龙鳌汤增加架势伤害。海鱼鱼脍加快一趟航程的操船与装填。冰莲羹使翻滚迟滞近敌。")
+	if not life.is_unlocked("night_market"):
+		ui.content.add_child(ui._label(life.lock_reason("night_market"),17))
+		return
+	if ui.game.farm.data.outputs.get("aurora_lotus",0) > 0:
+		_button(ui.content,"极光冰莲羹 · 消耗谷仓极光冰莲",func():_craft(func():return life.cook_expedition_meal(-1),"极光冰莲羹已经备好。","cook"))
+	for i in range(life.data.bag.size()):
+		var index = i
+		var item: Dictionary = life.data.bag[index]
+		var species: String = item.get("species","")
+		if species not in ["tiger_food","turtle_food","aurora_lotus"] and not (item.kind == "fish" and item.get("rarity",0)>=3): continue
+		var dish = "龙鳌金裙汤" if species == "turtle_food" else ("极光鱼脍" if item.get("water","") == "salt" else ("极光冰莲羹" if species == "aurora_lotus" else "虎骨竹荪羹"))
+		_button(ui.content,dish+" · "+item.name,func():_craft(func():return life.cook_expedition_meal(index),dish+"已经备好。","cook"))
+
 func _housing() -> void:
-	var d = ui.game.life.data
-	ui._note(ui.content, "shop", "先给自己一个落脚处", "七天一付，期满资金足够时自动续租；更换房型不退还旧租金。\n租金不足时物品安全寄存，重新租房后继续照看。" + ("\n当前租约至第 %d 天。" % d.paid_until if not d.house.is_empty() else "\n你现在还没有自己的住处。"))
-	var grid = ui._grid(ui.content, 3, 300)
+	var home: EstateSystem = ui.game.life.home
+	ui._note(ui.content,"shop","临川宅契 · 祖产逐进扩建","四档宅邸是永久产权。修好一进，才可扩建下一进。")
+	var grid = ui._grid(ui.content,2,350)
 	for house in LifeCatalog.all("houses"):
-		var id = str(house.id)
-		var box = _tile(grid, {"name": house.name, "shape": "house", "color": "779f92" if id == "room" else ("c99277" if id == "cottage" else "8f91af")}, house.description)
-		box.add_child(ui._label("宠物 %d 只 · 鱼缸 %d 个\n摆件 %d 件 · 每晚健康 +%d" % [house.pets, house.tanks, house.decor, house.rest], 17))
-		_button(box, ("续租七天 " if d.house == id else "签约七天 ") + UITheme.money(house.price), func():
-			ui._confirm("签下这份七日租约？", house.description + "\n租期结束会自动尝试续租，更换房型不退原租金。", "确认租住", func(): _do(func(): return ui.game.life.rent(id), "租约已生效，去主街东端的花园小屋看看吧。")), house.price)
-	if not d.house.is_empty(): _button(ui.content, "拿钥匙回家看看", func(): ui._travel("home"))
+		var id: String = house.id
+		var owned = int(house.tier)<=home.tier()
+		var cost = UITheme.money(house.price)
+		var box = _tile(grid,{"name":house.name,"shape":"house","color":"8ea794"},house.description)
+		box.add_child(ui._label("宠物 %d · 鱼缸 %d · 摆件 %d"%[house.pets,house.tanks,house.decor],16,UITheme.MUTED))
+		for material in house.get("materials",{}):
+			box.add_child(ui._label("%s %d"%[LifeCatalog.materials()[material].name,house.materials[material]],16))
+		_button(box,"已持有" if owned else "买断扩建 "+cost,func():
+			ui._confirm("扩建 "+house.name,house.description+"。本次一次性支付 "+cost+" 和所列材料。","确认买断",func():
+				var err = home.upgrade(id)
+				ui._flash("扩建落成，可以进门参观。" if err.is_empty() else err,not err.is_empty())
+				if err.is_empty() and ui.town.region=="home": ui.town.sync(ui.game.state,true)
+				ui._refresh()),house.price,home.upgrade_error(id))
+	_button(ui.content,"拿钥匙回家看看",func():ui._travel("home"))
 
 func _home() -> void:
 	var life = ui.game.life
 	var d = life.data
-	if life.house().is_empty():
-		ui._note(ui.content, "shop", "还没有可以入住的家", "先去主街的万物客栈签订租约。宠物与鱼缸会保留。")
-		return
-	ui._note(ui.content, "shop", life.house().name, "%d㎡ · %s · 宠物 %d/%d · 鱼缸 %d/%d" % [life.house().area, "祖产永久免租" if d.house=="ancestral" else "租约至第 %d 天"%d.paid_until, d.pets.size(), life.house().pets, d.tanks.size(), life.house().tanks])
+	ui._note(ui.content, "shop", life.house().name, "%d 阶宅邸 · 永久产权 · 宠物 %d/%d · 鱼缸 %d" % [life.home.tier(), d.pets.size(), life.house().pets, d.tanks.size()])
 	_tabs(["照看宠物", "家庭水族馆", "摆件与佩饰"], home_tab, func(i): home_tab = i)
+	var house_controls = ui._row(ui.content)
+	if life.home.tier()>=2:
+		_button(house_controls,"装潢与换装",ui.home_pages.interior)
+		_button(house_controls,"家具工谱",ui.home_pages.furnishings)
+		_button(house_controls,"自动投食器",func():
+			_do(life.home.refill_feeder if life.home.data.feeder else life.home.fit_feeder,"投食器已就绪。"))
+	_button(house_controls,"游客留言簿",ui.home_pages.logbook)
 	if home_tab == 0:
 		if d.pets.is_empty(): ui._empty(ui.content, "leaf", "给一只小家伙留个位置", "在野外捕捉幼崽，再从行囊里选择“安置为宠物”。")
 		var grid = ui._grid(ui.content, 2, 410)
@@ -122,6 +162,9 @@ func _home() -> void:
 			var display = pet.duplicate()
 			display.name = pet.nickname
 			var box = _tile(grid, display, "特性：%s · 饱食 %d · 亲密 %d\n饱食达到 30 时，特性为探索提供小幅帮助。" % [pet.trait, pet.hunger, pet.bond])
+			if int(pet.bond)>=50:
+				var following = life.home.data.companion_pet_uid==pet.uid
+				_button(box,"在家休息" if following else "指定随行主宠",func():_do(func():return life.home.set_companion(-1 if following else index),"主宠随行状态已更新。"))
 			_button(box, "喂一份饲料", func(): _do(func(): return life.feed_pet(index), "它开心地蹭了蹭你。"))
 			_button(box, "回到携带笼", func(): _do(func(): return life.carry_pet(index), "已转回行囊，昵称与亲密度仍然保留。"))
 			var row = ui._row(box)
@@ -132,6 +175,8 @@ func _home() -> void:
 			row.add_child(name_input)
 			_button(row, "改名", func(): _do(func(): return life.rename_pet(index, name_input.text), "小家伙有了新名字。"))
 	elif home_tab == 1:
+		if life.home.tier()>=3:
+			_button(ui.content,"建造全景生态深水巨缸 ¥680",func():_do(life.home.build_panorama,"水族长廊的全景巨缸已落成。"),68000,life.home.panorama_error())
 		if not d.aquarium:
 			_button(ui.content, "建造家庭水族馆 ¥600", func(): _do(life.build_aquarium, "家庭水族馆建好了，接下来挑选鱼缸。"), 60000)
 			return
@@ -142,7 +187,14 @@ func _home() -> void:
 			var index = i
 			var tank = d.tanks[i]
 			var box = ui._column(ui._panel(ui.content), 10)
-			box.add_child(ui._label("%02d 号%s · %d/%d 条 · 饲料 %d" % [i + 1, "淡水缸" if tank.water == "fresh" else "海水缸", tank.fish.size(), tank.capacity, tank.food], 22))
+			box.add_child(ui._label("%02d 号%s · %d/%d 条 · 饲料 %d" % [i + 1, "全景生态巨缸" if tank.water=="mixed" else ("淡水缸" if tank.water == "fresh" else "海水缸"), tank.fish.size(), tank.capacity, tank.food], 22))
+			if life.home.stowed(tank.uid):
+				_button(box,"重新摆出鱼缸",func():
+					life.home.data.objects.erase(tank.uid)
+					life.home.refresh_sets()
+					ui._refresh())
+			else:
+				_button(box,"近景观赏与造景",func():ui.home_pages.aquarium(index))
 			_button(box, "添加鱼粮", func(): _do(func(): return life.feed_tank(index), "鱼粮已补满。"))
 			if tank.fish.is_empty(): _button(box, "移除空缸（不返还购置费）", func(): _do(func(): return life.retire_tank(index), "空缸已移除，腾出了空间。"))
 			for f in range(tank.fish.size()):
@@ -154,6 +206,18 @@ func _home() -> void:
 				_button(fish_row, "取回行囊", func(): _do(func(): return life.take_fish(index, fi), "鱼儿已转回行囊。"))
 		ui._note(ui.content, "water", "分别养殖", "淡水与海水鱼必须分缸。有饲料时鱼会逐日长大，最大成长到入缸时的 1.5 倍。")
 	else:
+		for key in EstateSystem.SETS:
+			var set_info: Array = EstateSystem.SETS[key]
+			var matched = " · 已共鸣" if life.home.has_set(key) else ""
+			var benefits = {"hunt":"精力上限 +20，荒野前三次完美弹反更强","sea":"航速 +12%，声呐金区加宽","curio":"藏家出价下限提高，古物多一条线索","warm":"宠物亲密翻倍，安眠必出高级吉梦"}
+			var pieces: Array[String] = []
+			for group in set_info.slice(1):
+				var choices: Array[String] = []
+				for id in group:
+					var fallback = {"panorama":"深水巨缸","trophy":"领主印记"}.get(id,id)
+					choices.append(LifeCatalog.find("furnishings",id).get("name",LifeCatalog.find("treasures",id).get("name",fallback)))
+				pieces.append("/".join(choices))
+			ui._note(ui.content,"gem",set_info[0]+matched," · ".join(pieces)+"\n"+benefits[key])
 		for i in range(d.decor.size()):
 			var index = i
 			var box = _tile(ui.content, d.decor[i], "效果：" + effect_text(d.decor[i]))
@@ -176,7 +240,7 @@ func _smith() -> void:
 		if level < 3: _button(box, ("购买 " if level == 0 else "提升等级 ") + UITheme.money(tool.prices[level]), func(): _do(func(): return ui.game.wild.buy_tool(id), "新工具已装备。"), tool.prices[level])
 		if level > 0 and e < 9:
 			var material = ui.game.wild.upgrade_material(id)
-			_button(box, "强化：2 %s + %s" % [LifeCatalog.materials()[material].name, UITheme.money(8000 + e * 5000)], func(): _do(func(): return ui.game.wild.enhance(id), "强化成功，工具词条已更新。"), 8000 + e * 5000)
+			_button(box, "强化：2 %s + %s" % [LifeCatalog.materials()[material].name, UITheme.money(8000 + e * 5000)], func(): _craft(func(): return ui.game.wild.enhance(id), "强化成功，工具词条已更新。","forge"), 8000 + e * 5000)
 	ui._section(ui.content, "完美素材工坊", "gem")
 	for recipe in LifeCatalog.all("recipes"):
 		var id = str(recipe.id)
@@ -254,6 +318,15 @@ func _casino() -> void:
 		_button(row, "购入 %d 枚 ¥%d" % [count, count], func(): _do(func(): return game.buy(count), "娱乐筹码已到账。"), count * 100)
 	_button(row, "兑换限额内筹码", func(): _do(game.redeem, "兑换完成。累计兑换始终低于累计投入。"))
 	if not d.history.is_empty(): ui._note(ui.content, "book", "上一局", d.history)
+	ui._section(ui.content,"筹码秘阁","relic")
+	if not d.telegram.is_empty():
+		ui._note(ui.content,"book","第 %d 天海运古玩电报"%d.telegram.day,"开盘 %+.1f%%，电报发出后锁定此轮报价。"%(d.telegram.change*100))
+	if not d.active_dice.is_empty(): ui.content.add_child(ui._label("已装入下一局 · "+CasinoSystem.SECRET[d.active_dice][0],16))
+	var shelves = ui._grid(ui.content,2,350)
+	for id in CasinoSystem.SECRET:
+		var key: String = id
+		var entry: Array = CasinoSystem.SECRET[key]
+		_button(shelves,"%s · %d 筹码"%entry,func():_do(func():return game.exchange_secret(key),"秘阁已交付。"),0,"筹码不足" if d.chips < entry[1] else "")
 	ui._section(ui.content, "三骰猜大小", "gem")
 	row = ui._row(ui.content)
 	var stake = OptionButton.new()
@@ -272,7 +345,7 @@ func _casino() -> void:
 	box.add_child(ui._label("公共牌 · 底池 %d" % (round.wager * 2), 18))
 	_cards(box, round.board, 5 if round.finished else ([0, 3, 4, 5][mini(round.stage, 3)]))
 	box.add_child(ui._label("庄家底牌", 18))
-	_cards(box, round.dealer, 2 if round.finished else 0)
+	_cards(box, round.dealer, 2 if round.finished else (1 if round.get("peek",false) else 0))
 	if round.finished: box.add_child(ui._label(round.result, 18, UITheme.GOLD))
 	else:
 		row = ui._row(box)
@@ -327,14 +400,16 @@ func antiques() -> void:
 		var index=i
 		var box=_tile(ui.content,item,"蒙尘古物 · 研究后可摆放或陈列")
 		_button(box,"研究修复 ¥50",func():_do(func():return ui.game.antique.research_loot(index),"古物修复完成，可送回万物行展台。"),5000)
-	ui._section(ui.content, "第 %d 天 · 古玩新货" % ui.game.state.day, "relic", "每件限售一件，次日四件全换")
-	var grid = ui._grid(ui.content, 2, 400)
-	for offer in ui.game.state.antique_stall.slice(1):
-		var id = str(offer.id)
-		var item = LifeCatalog.find("treasures", id)
-		var box = _tile(grid, item, item.description + "\n" + effect_text(item))
-		var label = "今日已售罄" if offer.sold else "购入收藏 " + UITheme.money(offer.price)
-		_button(box, label, func(): _do(func(): return ui.game.antique.buy(id), item.name + "已收进行囊。"), offer.price, "已售罄，明日更换" if offer.sold else "")
+	ui.game.antique.refresh_cases()
+	ui._section(ui.content,"今日蒙尘古物","relic","先除尘，再依包浆和底款议价。")
+	var grid = ui._grid(ui.content,3,245)
+	for i in range(ui.game.state.antique_cases.size()):
+		var index = i
+		var item: Dictionary = ui.game.state.antique_cases[i]
+		var label = "尘封盲件" if item.sealed else "蒙尘古物 %02d"%(i+1)
+		var box = _tile(grid,{"name":label,"shape":"treasure","color":"948671"},UITheme.money(item.price))
+		_button(box,"已售" if item.sold else "拿近看看",func():ui.town_pages.inspect_antique(index),0,"已售" if item.sold else "")
+
 
 func bag(selling: bool = false) -> void:
 	var d = ui.game.life.data
@@ -390,7 +465,7 @@ func bag(selling: bool = false) -> void:
 	for entry in entries:
 		var e: Dictionary = entry
 		var item: Dictionary = e.item
-		var tier: int = 5 if item.get("variant", "") == "星辉" else (4 if item.get("quality","")=="完美" else (2 if item.get("quality","")=="完整" else int(item.get("rarity", 1))))
+		var tier: int = 5 if item.get("variant", "") == "星辉" or item.get("quality","") == "绝世" else (4 if item.get("quality","")=="完美" else (2 if item.get("quality","")=="完整" else int(item.get("rarity", 1))))
 		var cell = Button.new()
 		cell.custom_minimum_size = Vector2(68, 68)
 		cell.tooltip_text = item.name
@@ -437,9 +512,22 @@ func _bag_detail(box: Node, entry: Dictionary, selling: bool) -> void:
 		box.add_child(ui._label("种子已在农庄种子柜，补给可用对应数字快捷键。",16))
 		if item.get("species","")=="medicine": _button(box,"使用伤药",func():_do(ui.game.life.use_medicine,"伤药恢复 28 HP。"))
 		return
+	if item.kind == "chart":
+		box.add_child(ui._label("顺溪往东，石兽半沉进土，下面压着旧商道的暗窖。",16))
+		_button(box,"展开拓片 · 追踪暗窖",func():
+			var life: Dictionary = ui.game.life.data
+			if life.wild_discoveries.has("wild:2"):
+				ui._flash("这份拓片指向的暗窖已经找过。")
+				return
+			life.unique_rewards["river_rubbing"] = true
+			ui._mark_area("wild")
+			ui._update_quest())
+		return
 	if ui.game.showcase.eligible(item):
 		_button(box,"放入万物行展台",func():_do(func():return ui.game.showcase.list_item(entry.source,index),"展品已上架，傍晚回万物行营业。"))
 	if entry.source == "inventory":
+		if (item.kind=="jade" and item.get("cut",false)) or item.get("id","")=="relic_mermaid_eye":
+			_button(box,"摆进私家陈列",func():_do(func():return ui.game.life.place_item(index,"inventory"),"已摆进家宅。"))
 		ui._inventory_row(box, index)
 		return
 	box.add_child(ui._label("收购估值 " + UITheme.money(item.value), 18, UITheme.GOLD))
@@ -450,9 +538,11 @@ func _bag_detail(box: Node, entry: Dictionary, selling: bool) -> void:
 	elif item.kind == "livestock": _button(box, "安置进畜栏", func(): _do(func(): return ui.game.ranch.adopt(index), "家畜已安置。"), 0, ui.game.ranch.adopt_error(index))
 	elif item.kind == "fish":
 		var tanks = OptionButton.new()
-		for t in range(ui.game.life.data.tanks.size()): tanks.add_item("%d号%s" % [t + 1, "淡水缸" if ui.game.life.data.tanks[t].water == "fresh" else "海水缸"])
+		for t in range(ui.game.life.data.tanks.size()): tanks.add_item("%d号%s" % [t + 1, "全景巨缸" if ui.game.life.data.tanks[t].water=="mixed" else ("淡水缸" if ui.game.life.data.tanks[t].water=="fresh" else "海水缸")])
 		box.add_child(tanks)
 		_button(box, "放入鱼缸", func(): _do(func(): return ui.game.life.put_fish(index, tanks.selected), "鱼儿住进了新家。"), 0, "先在家里建水族馆并购买鱼缸" if ui.game.life.data.tanks.is_empty() else "")
+	elif item.kind=="trophy" and item.get("boss",false):
+		_button(box,"摆进私家陈列",func():_do(func():return ui.game.life.place_item(index),"领主战利品已摆进家宅。"))
 	elif item.kind in ["treasure", "crafted"]:
 		box.add_child(ui._label(effect_text(item), 16))
 		_button(box, "放在家里" if item.get("slot", "relic") == "decor" else "佩戴 / 装备", func(): _do(func(): return ui.game.life.place_item(index), "物品效果已生效。"))
@@ -463,6 +553,21 @@ static func effect_text(item: Dictionary) -> String:
 	return "%s +%s" % [names.get(effect, "收藏价值"), str(item.get("bonus", 0)) if effect == "rest" else "%d%%" % roundi(item.get("bonus", 0) * 100)]
 
 func _weapon_smith() -> void:
+	var owned_weapons: Dictionary = ui.game.combat.data.weapons
+	var forged = LifeCatalog.all("weapons").filter(func(spec): return int(owned_weapons.get(spec.id,{}).get("tier",0)) > 0)
+	var rack = ui._row(ui._panel(ui.content,UITheme.WOOD_DARK,8,6))
+	var dye = bool(ui.game.combat.data.get("lantern_dye",false))
+	for spec in forged:
+		var tier = int(owned_weapons[spec.id].tier)
+		var art = PixelArt.new()
+		art.specimen = {"weapon":true,"species":spec.id,"name":spec.names[tier-1],"lantern_dye":dye}
+		art.tooltip_text = spec.names[tier-1]
+		art.custom_minimum_size = Vector2(52,57)
+		rack.add_child(art)
+	if ui.game.festivals.data.bought.has("skin"):
+		rack.add_child(ui._button("收起朱雀夜纹" if dye else "启用朱雀夜纹","leaf",func():
+			ui.game.combat.data.lantern_dye = not dye
+			ui._refresh()))
 	ui._section(ui.content,"五系兵器 · 三阶锻造与 +9 强化","cut")
 	var grid = ui._grid(ui.content,2,360)
 	for info in LifeCatalog.all("weapons"):
@@ -470,17 +575,31 @@ func _weapon_smith() -> void:
 		var owned: Dictionary = ui.game.combat.data.weapons.get(id,{"tier":0,"enhance":0})
 		var title: String = info.names[maxi(0,int(owned.tier)-1)]
 		var box = _tile(grid,{"name":title,"shape":"tool","species":id},"%s · %d 阶 · 强化 +%d" % [info.skill,owned.tier,owned.enhance])
-		if owned.tier<3: _button(box,"锻造下一阶 " + UITheme.money(info.prices[int(owned.tier)]),func(): _do(func(): return ui.game.combat.forge(id),"兵器锻造完成。"),info.prices[int(owned.tier)])
+		var forms = {"katana":"三次命中积刃心，长按后松手居合。完美弹反后可瞬发。",
+			"hammer":"长按三段蓄势。第三响后松手触发完美震地。",
+			"daggers":"命中留霜纹，穿身翻滚或 R 引爆。",
+			"bow":"合环时松手贯星。翻滚后加快拉弦。","gun":"四发符匣。亮格按 R 换入强化弹。"}
+		box.add_child(ui._label(forms[id],15,UITheme.MUTED))
+		if owned.tier<3: _button(box,"锻造下一阶 " + UITheme.money(info.prices[int(owned.tier)]),func(): _craft(func(): return ui.game.combat.forge(id),"兵器锻造完成。","forge"),info.prices[int(owned.tier)])
 		if owned.tier>0:
 			_button(box,"装备为主武器",func(): _do(func(): return ui.game.combat.equip(id),"主武器已更换。"))
 			_button(box,"装备为副武器",func(): _do(func(): return ui.game.combat.equip(id,true),"副武器已更换。"))
 			if ui.game.civic.bundle_complete("forge"): _button(box,"高炉副词条重铸",func():_do(func():return ui.game.combat.reforge(id),"副词条已重铸。"))
-			_button(box,"材料强化 +"+str(owned.enhance+1),func(): _do(func(): return ui.game.combat.enhance(id),"强化成功。"))
+			_button(box,"材料强化 +"+str(owned.enhance+1),func(): _craft(func(): return ui.game.combat.enhance(id),"强化成功。","forge"))
+			if int(owned.tier) >= 2:
+				var inlay: Dictionary = owned.get("inlay",{})
+				box.add_child(ui._label("奇物槽 · "+inlay.get("name","空"),15,UITheme.MUTED))
+				for i in range(ui.game.life.data.bag.size()):
+					var index = i
+					var item: Dictionary = ui.game.life.data.bag[i]
+					var species: String = item.get("species","")
+					if item.kind == "treasure" and (species in ["mirror","dragon_pearl"] or species.begins_with("sea_king_")):
+						_button(box,"镶入 "+item.name,func():_craft(func():return ui.game.combat.socket_relic(index,id),"奇物入槽。","forge"))
 
 func showcase() -> void:
 	var shop=ui.game.showcase
 	ui._note(ui.content,"shop","万物行 Lv.%d · 展台 %d/%d"%[shop.data.level,shop.data.slots.size(),shop.capacity()],"祖产老铺免租，阁楼小床可休息。珍品溢价 1.15—1.65 倍；当日成交后不可重复营业。")
-	_button(ui.content,"开启晚市营业",func():shop.settle();ui._flash("晚市收银完成。请查看藏家成交日报。");ui.town.celebrate();ui._refresh())
+	_button(ui.content,"敲锣开市 · 藏家竞价",ui._open_market,0,"展台空置或今日已收市" if shop.data.slots.is_empty() or shop.data.settled == ui.game.state.day else "")
 	if shop.data.level<3: _button(ui.content,"扩建实体展台",func():_do(shop.upgrade,"万物行展台扩容。"))
 	_button(ui.content,"一键出售普通战利品",func():_do(ui.game.life.sell_ordinary,"普通战利品已出货。"))
 	for i in range(shop.data.slots.size()):
@@ -517,8 +636,10 @@ func _night_market() -> void:
 	var life=ui.game.life
 	ui._note(ui.content,"wheat","春来饭店 · 晚市合伙","四道今日招牌备菜，收市自动售空；分成 2.2—3.5 倍于杂铺收购价。")
 	if not life.is_unlocked("night_market"):
-		ui.content.add_child(ui._label("第 2 天老板娘会邀请你合伙。",17))
+		ui.content.add_child(ui._label(life.lock_reason("night_market"),17))
 		return
+	if FestivalSystem.scheduled("feast",int(ui.game.state.day)):
+		_note_feast(ui.game.state.day)
 	for i in range(4):
 		var index=i
 		var box=ui._column(ui._panel(ui.content),6)
@@ -527,5 +648,11 @@ func _night_market() -> void:
 	for i in range(life.data.bag.size()):
 		var index=i
 		var item=life.data.bag[i]
-		if item.kind in ["fish","fruit","ingredient"]: _button(ui.content,"供货 · "+item.name,func():_do(func():return life.night_supply(index),"老板娘已收下今日食材。"))
+		if item.kind in ["fish","fruit","ingredient"]: _button(ui.content,("主题 ×4 · " if FestivalSystem.featured(item,int(ui.game.state.day)) else "供货 · ")+item.name,func():_do(func():return life.night_supply(index),"老板娘已收下今日食材。"))
+		if item.get("species","") in ["tiger_food","aurora_lotus"] or item.kind == "fish" and item.get("rarity",0) >= 3:
+			_button(ui.content,"制成远征秘膳 · " + item.name,func():_do(func(): return life.cook_expedition_meal(index),"秘膳已备好，本趟远征生效。"))
 	ui.content.add_child(ui._label(life.data.night_market.report,17,UITheme.GREEN))
+
+
+func _note_feast(day: int) -> void:
+	ui._note(ui.content,"wheat",FestivalSystem.THEMES[FestivalSystem.feast_theme(day)],"今日符合主题的招牌食材按估值 4 倍结算。")

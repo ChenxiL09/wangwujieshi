@@ -8,33 +8,74 @@ extends RefCounted
 ##  - 到期只在收盘盯市后按收盘价结算一次，状态转 settled
 
 var state: Dictionary
+const MARKETS = {"grain":"粮食指数","wild":"荒野奇货","sea_relic":"海运古玩","sea_fish":"深海珍鱼"}
 
 func _init(shared_state: Dictionary) -> void:
 	state = shared_state
+	if not state.futures.has("serial"):
+		state.futures["serial"] = state.futures.positions.reduce(func(max_id, pos): return maxi(max_id,int(str(pos.id).substr(1))),0)
+	state.market.merge({"expedition_indices":{},"expedition_pressure":{}})
+	for id in MARKETS:
+		if id != "grain":
+			var anchor = 11200.0 if id == "wild" else (13000.0 if id == "sea_relic" else 9800.0)
+			state.market.expedition_indices.merge({id:{"open":anchor,"close":anchor,"prev_close":anchor,"history":[anchor],"daily_change":0.0}})
 
 # ---------- 工具 ----------
 func cfg() -> Dictionary:
 	return state.cfg.futures
 
-func index_price() -> float:
-	return state.market.grain_index.close
+func market_index(id: String = "grain") -> Dictionary:
+	return state.market.expedition_indices.get(id, state.market.grain_index)
+
+func index_price(id: String = "grain") -> float:
+	return market_index(id).close
+
+static func move_tomorrow(shared: Dictionary, id: String, amount: float) -> void:
+	var pressure: Dictionary = shared.market.get_or_add("expedition_pressure", {})
+	pressure[id] = clampf(float(pressure.get(id,0)) + amount, -.18, .18)
+
+static func lock_bulletin(shared: Dictionary, id: String) -> Dictionary:
+	var market: Dictionary = shared.market
+	var existing: Dictionary = market.get("locked_bulletin",{})
+	if int(existing.get("day",0)) == int(shared.day)+1: return existing
+	var bulletin = {"id":id,"day":int(shared.day)+1,"change":float(market.expedition_pressure.get(id,0))}
+	market["locked_bulletin"] = bulletin
+	market.expedition_pressure.erase(id)
+	return bulletin
+
+func open_expedition_markets() -> void:
+	var pending: Dictionary = state.market.expedition_pressure
+	var forecast: Dictionary = state.market.get("locked_bulletin",{})
+	for id in state.market.expedition_indices:
+		var index = market_index(id)
+		var locked = forecast.get("id","") == id and int(forecast.get("day",0)) == int(state.day)
+		var change = float(forecast.change) if locked else float(pending.get(id,0))
+		if not locked: pending.erase(id)
+		index.prev_close = index.close
+		index.open = maxf(1,index.prev_close*(1+change))
+		index.close = index.open
+		index.daily_change = change
+		index.history.append(index.close)
+		if index.history.size() > 30: index.history.pop_front()
+	if int(forecast.get("day",0)) <= int(state.day): state.market.erase("locked_bulletin")
 
 func market_cfg() -> Dictionary:
 	return {"volatility": state.cfg.grain.volatility, "limit": state.cfg.grain.limit,
 		"shock_limit": state.cfg.grain.shock_limit, "open_share": state.cfg.grain.open_share}
 
 # ---------- 开仓 ----------
-func open_position(side: String, lots: int, duration_days: int) -> String:
+func open_position(side: String, lots: int, duration_days: int, market: String = "grain") -> String:
 	## side: "long"/"short"
 	if state.cfg.grain.get("trading_open", true) == false:
 		return "交易所尚未开放。"
+	if market not in MARKETS or side not in ["long","short"]: return "合约无效。"
 	if lots <= 0:
 		return "手数必须为正整数。"
 	if not [3, 7, 14].has(duration_days):
 		duration_days = cfg().default_duration
 	if state.ap < 1:
 		return "今日行动点不足（开仓消耗 1 AP）。"
-	var price := index_price()
+	var price := index_price(market)
 	var multiplier: int = cfg().multiplier
 	var notional := roundi(price * multiplier * lots)
 	if notional <= 0:
@@ -51,9 +92,10 @@ func open_position(side: String, lots: int, duration_days: int) -> String:
 	state.cash -= margin + fee
 	state.ap -= 1
 	state.futures.margin_cash += margin
+	state.futures.serial += 1
 	var pos := {
-		"id": "F%d" % (state.futures.positions.size() + 1),
-		"side": side, "lots": lots, "entry": price, "multiplier": multiplier,
+		"id": "F%d" % state.futures.serial,
+		"side": side, "lots": lots, "entry": price, "multiplier": multiplier, "market":market,
 		"notional": notional, "margin": margin, "equity": margin,
 		"open_day": state.day, "duration": duration_days,
 		"expiry_day": state.day + duration_days,
@@ -90,7 +132,7 @@ func close_position(pos_id: String, ratio: float = 1.0) -> String:
 		var pos = state.futures.positions[i]
 		if pos.id != pos_id or pos.status != "open":
 			continue
-		var price := index_price()
+		var price := index_price(pos.get("market","grain"))
 		# Equity already contains earlier marks; only add the unmarked difference.
 		var pnl := _pnl(pos, price) - float(pos.cum_pnl)
 		var pnl_ratio := pnl * ratio
@@ -118,18 +160,18 @@ func _pnl(pos: Dictionary, price: float) -> float:
 # ---------- 盯市 ----------
 func mark_to_market(is_open: bool) -> void:
 	## 开盘盯市 + 收盘盯市。收盘后检查维持保证金并强平。
-	var price := index_price()
 	for pos in state.futures.positions:
 		if pos.status != "open":
 			continue
+		var price := index_price(pos.get("market","grain"))
 		var pnl_today: float = _pnl(pos, price) - float(pos.cum_pnl)
 		pos.equity += pnl_today
 		pos.cum_pnl = _pnl(pos, price)
 		pos.last_price = price
 	if not is_open:
-		_liquidate_check(price)
+		_liquidate_check()
 
-func _liquidate_check(price: float) -> void:
+func _liquidate_check() -> void:
 	## 收盘强平：Equity <= Maintenance → 按收盘价平仓。
 	var i := 0
 	while i < state.futures.positions.size():
@@ -140,6 +182,7 @@ func _liquidate_check(price: float) -> void:
 		var maintenance := roundi(pos.notional * cfg().maintenance_rate)
 		var equity := roundi(pos.equity)
 		if equity <= maintenance:
+			var price := index_price(pos.get("market","grain"))
 			# 强平：按收盘价可成交（考虑滑点）平仓；权益最低为 0，穿仓差额由风险准备金承担
 			var slippage: float = cfg().slippage
 			var exec_price: float
@@ -179,7 +222,7 @@ func settle_expired() -> void:
 			i += 1
 			continue
 		if pos.expiry_day == state.day:
-			var price := index_price()
+			var price := index_price(pos.get("market","grain"))
 			var pnl_final := _pnl(pos, price)
 			var settle := maxi(0, roundi(pos.equity + (pnl_final - pos.cum_pnl)))
 			# 到期结算：权益低于 0 由风险准备金吸收，玩家不产生额外债务

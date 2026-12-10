@@ -14,7 +14,7 @@ static func fresh(seed: int = 1, test_override_cfg: Dictionary = {}) -> Dictiona
 	cfg.merge(test_override_cfg, true)
 	var state := {
 		"cfg": cfg,
-		"format_version": 4,
+		"format_version": 5,
 		"debt_plan": {"principal":cfg.initial_debt, "paid":0, "checked":[], "overdue":false, "notice":""},
 		"seed": seed,
 		"day": 1,

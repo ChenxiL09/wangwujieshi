@@ -105,12 +105,32 @@ func collect(uid: String) -> String:
 	if animal.is_empty() or animal.ready < 1: return "这只动物还没有能收取的产品。"
 	var err = life.guard(2)
 	if not err.is_empty(): return err
+	_collect_output(animal)
+	life.spend(2, 5)
+	return ""
+
+func _collect_output(animal: Dictionary) -> void:
 	var id = "golden_wool" if animal.get("golden",false) else LifeCatalog.find("livestock", animal.species).produce
 	state.farm.outputs[id] = state.farm.outputs.get(id, 0) + int(animal.ready)
 	animal.ready = 0
 	data.collected += 1
-	life.spend(2, 5)
+
+func pet(uid: String) -> String:
+	var animal = _find(uid)
+	if animal.is_empty(): return "这只动物已不在牧场。"
+	if int(animal.get("pet_day",0)) == int(state.day): return "它今天已经被你摸得很满足。"
+	var err = life.guard()
+	if not err.is_empty(): return err
+	animal["pet_day"] = int(state.day)
+	animal["bond"] = mini(100,int(animal.get("bond",0))+4)
 	return ""
+
+func fit_collector() -> String:
+	if data.level < 2: return "扩建二级牧场后可安装集蛋挤奶箱。"
+	if data.get("collector",false): return "自动采集箱已经装好。"
+	var err = life.pay("牧场自动采集箱",48000)
+	if err.is_empty(): data["collector"] = true
+	return err
 
 func sale_price(animal: Dictionary) -> int:
 	var info = LifeCatalog.find("livestock", animal.species)
@@ -136,6 +156,7 @@ func end_day() -> void:
 		var info = LifeCatalog.find("livestock", animal.species)
 		if animal.age >= info.maturity and (animal.female or not info.female_only): animal.ready = mini(animal.ready + 1, 3)
 		animal.age += 1
+		if data.get("collector",false) and animal.ready > 0: _collect_output(animal)
 	var born: Array[String] = []
 	for birth in data.births.duplicate():
 		if _find(birth.mother).get("fed_day", 0) != state.day: continue

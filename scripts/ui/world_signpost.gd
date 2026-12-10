@@ -1,6 +1,20 @@
 class_name WorldSignpost
 extends RefCounted
 
+static func badge(c: CanvasItem, at: Vector2, style: String, time: float) -> void:
+	var p = (at+Vector2(0,-47+sin(time*3)*2)).round()
+	var color = Color({"up":"eb8b63","down":"79d3a6","gem":"ffe292","market":"f39963","museum":"9de0c5"}.get(style,"ffe292"))
+	c.draw_rect(Rect2(p-Vector2(8,8),Vector2(16,16)),Color("253c37"))
+	c.draw_rect(Rect2(p-Vector2(8,8),Vector2(16,16)),Color(color,.68),false)
+	if style in ["up","down"]:
+		var d = -1 if style == "up" else 1
+		c.draw_colored_polygon(PackedVector2Array([p+Vector2(0,6*d),p+Vector2(5,-d),p+Vector2(2,-d),p+Vector2(2,-5*d),p+Vector2(-2,-5*d),p+Vector2(-2,-d),p-Vector2(5,d)]),color)
+	elif style == "market":
+		c.draw_rect(Rect2(p-Vector2(4,5),Vector2(8,9)),color)
+		c.draw_line(p+Vector2(0,3),p+Vector2(0,6),color,1.5)
+	else:
+		c.draw_colored_polygon(PackedVector2Array([p-Vector2(0,5),p+Vector2(6,0),p+Vector2(0,6),p-Vector2(6,0)]),color)
+
 static func signs(region: String) -> Array:
 	if region == "market": return TownPlan.SIGNPOSTS
 	if DistrictPlan.NAMES.has(region): return DistrictPlan.SIGNPOSTS[region]

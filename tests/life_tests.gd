@@ -53,12 +53,13 @@ func _ready() -> void:
 	check(g.life.heal() == "" and not g.life.data.sick and g.life.data.health == 100, "医院解除疾病")
 	g.state.cash = 100
 	var before = g.life.data.duplicate(true)
-	check(g.life.rent("manor") != "" and before == g.life.data, "租金不足不会改变租约")
+	check(g.life.home.upgrade("cottage") != "" and before == g.life.data, "扩建失败不改变宅邸与物资")
 	g.state.cash = 2000000
+	g.life.data.materials.wood = 30
 	cash = g.state.cash
-	check(g.life.rent("room") == "" and g.life.data.paid_until == 7, "七天租期覆盖第一至第七日")
-	check(g.state.cash == cash - 56000, "租金一次扣除")
-	check(g.life.rent("cottage") == "" and g.life.house().tanks == 4, "换房改变空间容量")
+	check(g.life.home.upgrade("cottage") == "" and g.life.data.paid_until == 0, "两进宅一次买断永久产权")
+	check(g.state.cash == cash-150000 and g.life.data.materials.wood==0, "扩建扣除一次现金及原木")
+	check(g.life.home.upgrade("cottage") != "" and g.life.house().tanks == 4, "同级扩建不能重复付费")
 	check(g.life.buy_supply("trap3") == "" and g.life.data.supplies.trap3 == 1, "商店购买捕捉器")
 	check(g.life.buy_supply("bait") == "" and g.life.data.supplies.bait == 5, "鱼饵按包装数量入库")
 	g.life.data.region = "wild"
@@ -201,6 +202,8 @@ func _ready() -> void:
 	_late_days()
 	_recovery()
 	_field_update()
+	_town_life()
+	_estate()
 	_farm_and_ranch()
 	_shipping_and_civic()
 	print("二期规则验证：%d 通过，%d 失败" % [passed, failed])
@@ -291,15 +294,19 @@ func _shipping_and_civic() -> void:
 	var rep = g.state.reputation
 	check(civic.deliver(order.id) == "" and civic.deliver(order.id) != "" and g.state.reputation > rep and civic.data.fund > 0,
 		"统一交付发声望和建设点，回礼与任务一并结算")
-	g.state.day = 29
-	check(civic.stand() != "", "非三十日无法报名")
-	g.state.day = 30
-	check(civic.stand() != "", "有航海名声但委托数量不足仍无法登记")
-	g.state.reputation = 180
-	civic.data.service = 30
-	for day in [30, 60, 90]:
-		g.state.day = day
-		check(civic.stand() == "" and civic.data.elections[-1].won and civic.stand() != "", "每三十日限一轮并逐级任职")
+	g.state.day = 5
+	g.state.reputation = 95
+	check(civic.stand() != "", "未完成两件委托时声望足够也不能议事")
+	civic.data.service = 2
+	check(civic.stand()=="" and civic.data.rank==1 and civic.stand()!="","五日已可达标任职，同日不重复议事")
+	g.state.day += 1
+	g.life.data.revival_bundles = {"forest":{"complete":true},"farm":{"complete":true}}
+	g.life.data.unique_rewards = {"mark:wild":true,"mark:wetland":true}
+	check(civic.stand()=="" and civic.data.rank==2,"复兴工程及两枚领主印记开放副镇长任职")
+	g.state.day += 1
+	g.life.data.revival_bundles.merge({"forge":{"complete":true},"lantern":{"complete":true}})
+	g.state.debt = 0
+	check(civic.stand()=="" and civic.data.rank==3,"四项工程竣工并结清债务后当任镇长")
 	civic.data.fund = 255
 	check(civic.data.rank == 3 and civic.build("market") == "" and civic.build("market") != "" and civic.data.fund == 80, "镇长用公账立项，重复建设不会扣款")
 	g.save = SaveManager.new("user://tests/life-saves/land-and-sea")
@@ -308,6 +315,79 @@ func _shipping_and_civic() -> void:
 	before[1] = g.civic.data.duplicate(true)
 	check(g.save_game() == "" and g.load_game().ok and same(before, [g.voyage.data, g.civic.data, g.farm.data]),
 		"航海、竞选和农庄经营数据完整存读")
+
+func _town_life() -> void:
+	var g = fresh(80867)
+	g.save = SaveManager.new("user://tests/linchuan-town")
+	check(LifeCatalog.all("townfolk").size()==12 and DistrictPlan.stop_for(LifeCatalog.find("townfolk","farmer"),480,"晴朗")[0]=="ranch"
+		and DistrictPlan.stop_for(LifeCatalog.find("townfolk","farmer"),660,"晴朗")[0]=="market","十二位镇民按时段换场")
+	check(DistrictPlan.stop_for(LifeCatalog.find("townfolk","captain"),670,"暴雨")==DistrictPlan.SOCIAL_SPOTS.tea,"暴雨时阮船长去春来饭店")
+	for i in range(3):
+		g.state.day = i+1
+		g.life.data.bag.append({"uid":g.life.uid("gift"),"kind":"treasure","species":"mirror","name":"远海铜镜","origin":"sea","value":30000})
+		check(g.civic.gift("lin","bag",g.life.data.bag.size()-1)=="" and g.civic.gift("lin","bag",0)!="","偏好礼物一次性扣除并限每日一次 %d"%i)
+	g.antique.refresh_cases()
+	check(CivicSystem.hearts_for(g.state,"lin")>=3 and g.state.antique_cases.size()==6 and g.state.antique_cases[-1].sealed,"林掌柜三心增加尘封盲件")
+	var case: Dictionary = g.state.antique_cases[0]
+	var ask = int(case.price)
+	check(not g.antique.review_case(0,0).is_empty() and not g.antique.review_case(0,1).is_empty() and case.review.size()==2,"除尘后分别读取器壁和底款")
+	check(g.antique.bargain_case(0,not case.genuine)=="" and int(case.price)<ask and g.antique.bargain_case(0,false)!="","判断准确才能降价，同件只能议价一次")
+	check(g.antique.buy_case(0)=="" and g.antique.buy_case(0)!="","盲件一次性成交")
+	g.life.data.bag.append({"uid":"testlot","kind":"trophy","name":"绝世试验展品","quality":"绝世","rarity":5,"value":10000})
+	var cash = g.state.cash
+	check(g.showcase.list_item("bag",g.life.data.bag.size()-1)=="" and g.showcase.prepare_market()=="" and g.state.cash==cash,"开市只生成竞价，等待真正落槌")
+	g.showcase.data.open_market.lots[0].risk = .10
+	var lost = g.showcase.close_lot(0,true)
+	g.showcase.finish_market()
+	check(lost.resolved and int(lost.gross)==0 and g.state.cash==cash and g.showcase.data.slots.size()==1,"冒险抬价流拍后货物留存且不入账")
+	g.state.day = 7
+	g.life.data.minute = 1080
+	check(g.showcase.prepare_market(true)=="","第七日暮间开放奇珍拍卖")
+	var sale = g.showcase.close_lot(0,false)
+	g.showcase.finish_market()
+	check(sale.gross>=25000 and sale.gross<=40000 and g.state.cash==cash+int(sale.net),"奇珍拍卖实际结清且封顶四倍")
+	var fish = {"kind":"fish","water":"salt","name":"北港鱼","rarity":3,"value":8000}
+	g.state.day = 10
+	g.life.data.bag.append(fish)
+	g.life.night_supply(g.life.data.bag.size()-1)
+	cash = g.state.cash
+	g.life.settle_night_market()
+	check(g.state.cash==cash+32000,"第十日首轮深海主题按四倍结帐")
+	g.state.day = 15
+	g.life.data.minute = 750
+	g.life.data.pets.append({"uid":"judge_tiger","species":"tiger","name":"星辉小虎崽","nickname":"烬团","kind":"cub","variant":"星辉","rarity":5,"size":1.2,"bond":84})
+	check(g.festivals.enter_contest("judge_tiger")=="" and g.festivals.data.contest.won and g.festivals.enter_contest("judge_tiger")!="","珍兽评比按体型变体与亲密度领奖")
+	g.civic.data.rank = 2
+	check(g.civic.issue_edict("trade")=="" and CivicSystem.edict_active(g.state,"trade") and g.civic.issue_edict("bounty")!="","商令每七日限颁一条")
+	for specimen in g.civic.gallery("coast"): g.life.record("fish",{"species":specimen.id})
+	check(g.civic.gallery_level("coast")==3 and g.civic.claim_gallery("coast")=="" and g.civic.claim_gallery("coast")!="","馆藏三档奖励和标本柜一次性发放")
+	g.life.data.region = "ranch"
+	for i in range(2):
+		g.farm.data.plots[i].merge({"crop":"carrot","soil":"loam","mature":false},true)
+	check(g.farm.water_row(0)==2 and g.farm.water_row(0)==0,"整行浇水每地块同日只结算一次")
+	for i in range(2): g.farm.data.plots[i].mature = true
+	check(g.farm.harvest_row(0)==2 and int(g.farm.data.outputs.carrot)>0,"一镰收成进入农产仓")
+	g.casino.data.chips = 200
+	FuturesSystem.move_tomorrow(g.state,"sea_relic",.10)
+	g.casino.exchange_secret("telegram")
+	var telegram: Dictionary = g.casino.data.telegram.duplicate()
+	FuturesSystem.move_tomorrow(g.state,"sea_relic",.06)
+	g.state.day+=1
+	var price = g.futures.index_price("sea_relic")
+	g.futures.open_expedition_markets()
+	check(is_equal_approx(g.futures.index_price("sea_relic"),price*(1+telegram.change)),"秘阁电报锁定次日实际开盘幅度")
+	g.state.day = 30
+	g.life.data.minute = 1140
+	check(g.festivals.buy_night_import("skin")=="" and g.life.data.combat.lantern_dye and g.festivals.buy_night_import("skin")!="","花灯大集购入限定外观并且不可重复购入")
+	g.civic.data.relationships["herbalist"] = {"points":12,"gift_day":0,"talk_day":0,"seen":0}
+	check(g.life.buy_remedy(true)=="" and g.life.buy_remedy(false)=="","叶南音四心开放两种秘方")
+	g.combat.hp = 95
+	var toad = {"species":"toad","hp":30,"max_hp":30,"condition":49,"x":0.0,"y":0.0}
+	g.combat.receive_hit(10,toad,true)
+	check(g.combat.hp==89 and not g.combat.data.antidote and g.combat.data.ward,"解毒香囊先减伤，纸符保留")
+	g.combat.receive_hit(100,{},true)
+	check(g.combat.hp==30 and not g.combat.data.ward,"纸符消耗一次，挡下致命伤")
+	check(g.save_game()=="" and g.load_game().ok and CivicSystem.hearts_for(g.state,"lin")>=3 and g.festivals.data.contest.won,"镇民关系、节庆奖和日历状态读档保留")
 
 func _field_update() -> void:
 	var g = fresh(1207)
@@ -379,17 +459,90 @@ func _casino() -> void:
 
 func _late_days() -> void:
 	var g = fresh()
-	g.life.rent("room")
+	var legacy = g.state.duplicate(true)
+	legacy.life.house = "cottage"
+	legacy.life.paid_until = 4
+	legacy.life.home_layout = {}
+	var before = int(legacy.cash)
+	g = Game.new(736,legacy)
+	check(g.life.data.house=="cottage" and g.life.home.tier()==2 and g.state.cash==before+72000,"旧茶苑转永久两进宅并退四天租金")
+	before = g.state.cash
+	g = Game.new(736,g.state.duplicate(true))
+	check(g.state.cash==before and g.life.data.paid_until==0,"旧宅退款读档幂等")
 	for day in range(8):
 		g.end_day()
 		g.next_day()
-	check(g.state.day == 9 and not g.time.is_game_over(), "生活模式不再七日结束")
-	check(g.life.data.paid_until == 14, "到期自动续租七天")
+	check(g.state.day==9 and not g.time.is_game_over(),"生活模式不再七日结束")
 	g.state.cash = 0
-	g.life.data.paid_until = g.state.day - 1
-	var pets = g.life.data.pets.duplicate(true)
 	g.life.new_day()
-	check(g.life.data.house == "" and g.life.data.pets == pets, "无钱续租安全寄存，不删除宠物")
+	check(g.life.data.house=="cottage","期末现金为零仍保留已买断宅邸")
+
+func _estate() -> void:
+	var g = fresh(7812)
+	var home = g.life.home
+	var d = g.life.data
+	g.state.cash = 5000000
+	d.materials = {"wood":120,"ore":70,"glimmer":40,"astral":20}
+	check(home.upgrade("manor")!="" and home.upgrade("cottage")=="" and home.tier()==2,"买断严格按四档扩建")
+	check(home.starter_tank()=="" and home.starter_tank()!="","祖传角缸只入库一次")
+	var pet = {"uid":"estate_otter","name":"翡翠水獭","nickname":"溪宝","species":"otter","kind":"cub","rarity":2,"hunger":82,"bond":42,"variant":"原色","effect":"fish","trait":"亲和","size":1.0,"value":8000}
+	d.pets.append(pet)
+	check(home.set_companion(0)!="" and home.pet_interact(0)=="" and home.set_companion(0)=="" and pet.bond==50,"当日首次抚摸达到随行门槛")
+	home.pet_interact(0)
+	check(pet.bond==50,"同一天抚摸不会重复增加亲密")
+	g.farm.data.outputs.milk = 1
+	check(home.feed_pet_food(0,"milk")=="" and pet.hunger==100 and g.farm.data.outputs.milk==0,"宠物现场吃掉一份鲜奶")
+	pet.bond = 78
+	check(home.active_talent()=="fish","75 亲密随行水獭解锁渔猎绝活")
+	var stamina = home.energy_cap()
+	g.farm.data.outputs.woodherb = 2
+	check(home.brew()=="" and home.energy_cap()==stamina+25 and home.brew()!="","早茶提升当日精力上限，不能叠加")
+	check(home.upgrade("garden")=="" and home.panorama_error()!="","三阶宅邸还需湿地首通巨缸图")
+	d.unique_rewards.aquarium_recipe = true
+	check(home.build_panorama()=="" and home.build_panorama()!="" and d.tanks[-1].capacity==12,"湿地图纸落成唯一十二位生态巨缸")
+	var tank: Dictionary = d.tanks[-1]
+	for id in ["dragonfish","leviathan","jelly","glass","abyss","pearl_clam","nautilus"]:
+		var info = LifeCatalog.find("fish",id)
+		d.bag.append({"uid":d.bag.size()+1,"species":id,"name":info.name,"kind":"fish","water":info.water,"rarity":info.rarity,"size":41.0,"base_size":41.0,"value":5000,"base_value":5000})
+		check(g.life.put_fish(d.bag.size()-1,d.tanks.size()-1)=="","生态缸混养 "+id)
+	check(EstateSystem.aquarium_synergies(tank)==["dragons","stars","pearls"],"三种共生组合同时生效")
+	d.revival_bundles.farm = {"complete":true}
+	d.supplies.feed = 25
+	check(home.fit_feeder()=="" and home.refill_feeder()=="" and home.data.feed_stock==20 and d.supplies.feed==5,"自动投食器有二十份容量")
+	for i in range(3): home.settle_care()
+	check(tank.pearl_ready and tank.fish[0].size>=47 and home.data.feed_stock<20,"共生翻倍长势，第三日凝成夜明珠")
+	check(home.take_pearl(d.tanks.size()-1)=="" and home.take_pearl(d.tanks.size()-1)!="","夜明珠仅结算一次")
+	for i in range(2):
+		tank.fish.append({"uid":g.life.uid("koi_parent"),"species":"koi_star","name":"星图锦鲤","kind":"fish","water":"fresh","rarity":4,
+			"size":72.0,"base_size":48.0,"value":36000,"base_value":24000})
+	tank.food = 100
+	tank.full_days = 4
+	for trial_day in range(30):
+		if home.gift_roll(tank,"breed")<45: break
+		g.state.day += 1
+	home.settle_care()
+	check(tank.fish.size()==10 and tank.fish[-1].species=="koi_star" and tank.fish[-1].base_size>48 and d.collections.fish.has("koi_star"),
+		"两尾成熟同种珍鱼在满粮五日后繁育并录入尺寸")
+	g.state.inventory.append({"uid":"display_jade","id":"display_jade","kind":"jade","name":"试展翡翠","cut":true,"value":90000,"rarity":5})
+	check(g.life.place_item(g.state.inventory.size()-1,"inventory")=="" and d.decor[-1].uid=="display_jade"
+		and g.life.take_decoration(d.decor.size()-1)=="" and g.state.inventory[-1].uid=="display_jade","切玉可陈列并完整取回原石仓库")
+
+	check(home.upgrade("manor")=="" and home.toggle_museum()=="","庄园开启日间售票")
+	var cash = g.state.cash
+	home.settle_museum_tickets()
+	var tickets = int(home.data.visitors.cash)
+	home.settle_museum_tickets()
+	check(tickets>0 and g.state.cash==cash+tickets and not home.data.visitors.favorite.is_empty(),"门票与游客留言每日只结算一次")
+	for kind in ["tea_table","flower_rack","pet_nest","paper_lamp"]:
+		g.farm.data.outputs.woodherb = 2
+		if kind=="pet_nest": d.bag.append({"kind":"trophy","name":"试验整皮","part":"fur","quality":"完整","value":1000})
+		check(home.craft(LifeCatalog.find("furnishings",kind))=="" and g.life.place_item(d.bag.size()-1)=="","布置套件 "+kind)
+	check(home.has_set("warm") and LifeCatalog.all("furnishings").size()>=28,"暖意归巢由实摆四件触发")
+	home.prepare_sleep()
+	g.end_day()
+	g.next_day()
+	check(not home.data.dream.is_empty() and home.data.tea_day!=g.state.day,"床上安眠获得吉梦，前日茶效解除")
+	check(g.save_game()=="" and g.load_game().ok and g.life.home.companion().uid=="estate_otter" and g.life.home.has_set("warm"),"随行与风水跨读档保留")
 
 func _recovery() -> void:
 	var g = fresh()

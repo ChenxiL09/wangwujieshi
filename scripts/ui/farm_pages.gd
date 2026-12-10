@@ -21,6 +21,7 @@ func render(page: int) -> void:
 		20: _warehouse()
 
 func _farm() -> void:
+	ui._note(ui.content,"wheat","田间快捷操作","靠近作物轻点左键收一行，长按左键再松开给一行浇水。")
 	var farm: FarmSystem = ui.game.farm
 	var d = farm.data
 	var following = int(d.level) + 1
@@ -129,6 +130,8 @@ func _pasture() -> void:
 		if data.collected < RanchSystem.PRODUCTS_NEEDED[next]:
 			row.add_child(ui._label("再收集 %d 次产品可扩至 %d 栏位" % [RanchSystem.PRODUCTS_NEEDED[next] - data.collected, RanchSystem.CAPACITY[next]], 15, UITheme.MUTED))
 	if mouths > 0: _action(row, "现在投喂", ranch.feed, "已为动物添上牧草。")
+	if data.level >= 2:
+		_action(ui.content,"自动集蛋与挤奶箱 · ¥480",ranch.fit_collector,"以后夜间产出自动进入农产仓。","已安装" if data.get("collector",false) else "")
 	if data.animals.is_empty():
 		ui._note(ui.content, "leaf", "你的第一群家畜", "草原有花斑奶牛和芦花鸡，雪岭有团绒绵羊。扩建后可养湿地的青颈鸭。捕捉器在杂货铺购买。")
 	var seen = []
@@ -162,6 +165,8 @@ func _pasture() -> void:
 		_action(box, "安置进畜栏", func(): return ranch.adopt(slot), "家畜已安置。", ranch.adopt_error(slot))
 
 func _warehouse() -> void:
+	if ui.game.civic.bundle_complete("farm"):
+		_action(ui.content,"冷链车 · 给春来填满今日空槽",ui.game.farm.cold_chain,"已发车，鲜货直接进入春来晚市。")
 	var farm: FarmSystem = ui.game.farm
 	ui._note(ui.content, "crate", "农产仓", "牧草用于喂养家畜。其他收成和畜产品可直接出货，也可交给有需要的居民。")
 	var grid = ui._grid(ui.content, 3, 242)

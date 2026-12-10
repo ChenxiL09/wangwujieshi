@@ -12,6 +12,7 @@ func _ready() -> void:
 	check(UITheme.rarity_color(5) == Color("9b52c7"), "星辉品质色阶")
 	_business_checks()
 	_combat_checks()
+	_expedition_checks()
 	_expanded_maps(game)
 	_wayfinding_checks()
 	await _ui_checks()
@@ -20,7 +21,7 @@ func _ready() -> void:
 	game.civic.data.active.append({"task": "fruit"})
 	check(not game.life.ordinary_saleable(fruit), "居民委托物品自动锁定")
 	check(not game.life.ordinary_saleable({"kind": "trophy", "quality": "完美"}), "完美战利品自动锁定")
-	print("v0.4 验证：%d 通过，%d 失败" % [passed, failed])
+	print("战斗与经营验证：%d 通过，%d 失败" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
 
 func check(ok: bool, title: String) -> void:
@@ -59,7 +60,7 @@ func _ui_checks() -> void:
 	ui.town.player = site.door
 	var count = ui.game.life.data.bag.size()
 	ui.town.interact()
-	check(ui.game.life.data.bag.size() == count + 1 and not ui.shop_open and ui.town.enabled, "野果 E 即时采集且地图保持操作")
+	check(ui.game.life.data.bag.size() == count + 2 and not ui.shop_open and ui.town.enabled, "清晨 E 即时采得两份野果且地图保持操作")
 	ui.town.facing = Vector2.RIGHT
 	ui.mouse_aim = false
 	var enemy = _enemy(ui.game,100,1000)
@@ -295,6 +296,7 @@ func _business_checks() -> void:
 	g.start_day()
 	check(g.state.cash==50000 and g.state.debt==1800000 and g.life.data.house=="ancestral","v0.4 开局 ¥500 / ¥18000 债务 / 免租祖产")
 	check(not g.life.is_unlocked("jade") and g.life.is_unlocked("wild") and not g.life.is_unlocked("harbor"),"第 1 天只开放主线初始系统")
+	g.state.format_version = 4
 	for day in [2,3,5,7,8]:
 		g.state.day=day
 		g.life.unlock_for_day()
@@ -335,6 +337,7 @@ func _business_checks() -> void:
 	check(h.showcase.repay(180000)=="" and not h.state.debt_plan.overdue,"补齐当期累计还款可解除展期抽成")
 	var n=Game.new(611)
 	n.start_day()
+	n.state.format_version=4
 	n.state.day=2
 	n.life.unlock_for_day()
 	n.state.today_weather="晴朗"
@@ -348,6 +351,89 @@ func _business_checks() -> void:
 	n.life.settle_night_market()
 	check(n.state.cash==cash+88000,"晚市重复结算不会重复发钱")
 	_bundle_checks()
+
+func _expedition_checks() -> void:
+	var game = Game.new(1511)
+	game.start_day()
+	game.save = SaveManager.new("user://tests/expedition")
+	game.state.day = 8
+	game.life.unlock_for_day()
+	check(not game.life.is_unlocked("jade") and game.life.is_unlocked("wild_boss"),"新档的虎王可直接挑战，日历不会开启买卖权限")
+	game.life.data.region = "wild"
+	game.bosses.start("wild")
+	var b = game.bosses.current
+	b.hp = 0
+	game.bosses.claim_victory()
+	check(not game.life.is_unlocked("harbor") and game.showcase.repay(180000) == "" and game.life.is_unlocked("harbor"),"首期还款及虎王印记共同开放航运")
+	var c = game.combat
+	var enemy = _enemy(game)
+	var initial = c.expected_value(enemy)
+	c.block()
+	c.receive_hit(12,enemy)
+	check(c.expected_value(enemy)>initial and CombatSystem.grade(enemy)==2,"完美弹反抬升可兑现品相")
+	c.improve(enemy,-58)
+	check(CombatSystem.grade(enemy)==0,"损毁减少实时估值")
+	c.data.cooldown = .105
+	c.counter_left = 0
+	c.request_action("attack",Vector2.RIGHT,[enemy])
+	check(not c.queued.is_empty(),"后摇内攻击进入输入缓冲")
+	c.tick(.11,[enemy])
+	check(c.queued.is_empty() and enemy.hp < enemy.max_hp,"冷却结束自动释放缓存")
+	c.request_action("block",Vector2.RIGHT,[enemy])
+	check(c.data.cooldown == 0 and c.data.block_time == 0,"连击首段可取消进入格挡")
+	c.data.weapons["hammer"] = {"tier":1,"enhance":0}
+	c.equip("hammer")
+	var quake = c.attack([enemy],Vector2.RIGHT,.89)
+	check(quake.get("form","") == "quake_perfect" and c.data.armor_time > 0,"重锤正时释放进入完美震地")
+	c.data.weapons["bow"] = {"tier":1,"enhance":0}
+	c.equip("bow")
+	c.data.cooldown = 0
+	var arrow = c.attack([],Vector2.RIGHT,.70)
+	check(arrow.get("form","") == "star_arrow" and game.projectiles.shots.back().pierce == 3,"猎弓黄金松弦窗口产生贯星箭")
+	c.data.weapons["gun"] = {"tier":1,"enhance":0}
+	c.equip("gun")
+	c.magazine = 1
+	c.data.cooldown = 0
+	c.attack([],Vector2.RIGHT)
+	c.tick(.52)
+	c.press_r()
+	c.release_r([])
+	check(c.magazine == 4 and c.empowered == 4,"符铳用正确时机完成强化换弹")
+	game.state.cash = 900000
+	game.life.data.region = "harbor"
+	check(game.voyage.buy_boat("skiff")=="" and game.voyage.sail("coast")=="","购买小艇并出海")
+	var sea = game.sea
+	sea.enter()
+	sea.at = SeaPlan.SPAWN
+	sea.heading = Vector2.UP
+	sea.drift(Vector2.LEFT)
+	check(sea.drift_left > 0 and sea.velocity.length() > 100,"船尾甩尾保有速度及短规避窗")
+	sea.broadside(sea.heading.orthogonal())
+	check(sea.projectiles.shots.size()==5 and sea.projectiles.shots[2].v.normalized().dot(sea.heading) < .001,"舷炮由舷侧齐射")
+	sea.projectiles.shots.clear()
+	sea.at = SeaPlan.salvage_points("coast")[0]
+	sea.ping()
+	check(0 in sea.data.detected and sea.salvage(0,true)=="" and game.voyage.data.sea_hold.size()==1,"声呐发现沉船并装舱")
+	check(sea.salvage(0,true)!="" and game.life.data.warehouse.all(func(i): return i.get("origin","")!="sea"),"沉船不可重复领取，未返航无法入仓")
+	for i in range(3): sea.ritual(i)
+	check(sea.data.enemies.any(func(e): return e.get("boss",false)) and sea.data.rites.size()==3,"港外三浮标激活黑帆旗舰")
+	game.voyage.dock()
+	check(game.life.data.warehouse.any(func(i): return i.get("origin","")=="sea" and i.quality=="绝世") and game.voyage.data.sea_hold.is_empty(),"返港一次性结算船舱")
+	game.life.data.region = "harbor"
+	game.voyage.sail("coast")
+	sea.enter()
+	sea.at = SeaPlan.salvage_points("coast")[0]
+	sea.ping()
+	sea.salvage(0,true)
+	check(game.save_game()=="" and game.load_game().ok and game.voyage.data.sea_hold.size() == 1 and 0 in game.sea.data.salvaged,"航行中读档保留临时货舱与回波领取状态")
+	game.voyage.wreck()
+	check(game.voyage.data.sea_hold.is_empty() and not game.voyage.data.active,"沉船只清掉这一趟未返港的货舱")
+	var price = game.futures.index_price("sea_fish")
+	FuturesSystem.move_tomorrow(game.state,"sea_fish",.16)
+	check(game.futures.index_price("sea_fish")==price and game.futures.open_position("long",1,3,"sea_fish")=="","深海珍鱼可开仓，远征影响在次日生效")
+	game.end_day()
+	game.next_day()
+	check(game.futures.index_price("sea_fish")>price and game.state.futures.positions[0].cum_pnl>0,"海产指数次日开盘并计入真实持仓盈亏")
 
 func _bundle_checks() -> void:
 	var g=Game.new(633)

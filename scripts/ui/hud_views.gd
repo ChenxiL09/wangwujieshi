@@ -33,7 +33,7 @@ class MiniMapView extends Control:
 
 class FloatingToastQueue extends VBoxContainer:
 	func push(message: String, error: bool = false, dwell: float = 2.4) -> void:
-		while get_child_count() >= 4:
+		while get_child_count() >= 2:
 			var old = get_child(0)
 			remove_child(old)
 			old.queue_free()
@@ -56,7 +56,7 @@ class FloatingToastQueue extends VBoxContainer:
 		label.add_theme_font_size_override("font_size", 14)
 		label.add_theme_color_override("font_color", Color("ffaaa0") if error else UITheme.INK)
 		row.add_child(label)
-		var tween = create_tween()
+		var tween = panel.create_tween()
 		panel.modulate.a = 0
 		tween.tween_property(panel, "modulate:a", 1.0, 0.16)
 		tween.tween_interval(dwell)
@@ -71,7 +71,8 @@ class WeaponSlotsView extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		if town==null or town.combat==null:return
-		CreatureArt.weapon(self,Vector2(18,40),town.combat.data.main,.9)
+		var dye = bool(town.combat.data.get("lantern_dye",false))
+		CreatureArt.weapon(self,Vector2(18,40),town.combat.data.main,.9,dye)
 		draw_style_box(UITheme.box(UITheme.WOOD_DARK,3,0),Rect2(29,29,23,23))
-		CreatureArt.weapon(self,Vector2(35,48),town.combat.data.off,.4)
+		CreatureArt.weapon(self,Vector2(35,48),town.combat.data.off,.4,dye)
 		draw_string(ThemeDB.fallback_font,Vector2(43,51),"Q",HORIZONTAL_ALIGNMENT_LEFT,-1,9,UITheme.INK)

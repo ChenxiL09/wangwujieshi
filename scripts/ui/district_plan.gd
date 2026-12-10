@@ -29,11 +29,14 @@ const ENTRIES = {
 		["临川码头 · 登船", Vector2(382, 435), 12, "", "选择目的海域"],
 		["去芦湾湿地", Vector2(718, 156), 13, ">wetland", "沿芦苇岸出港"]]
 }
-const RESIDENT_SITES = {
-	"market": [Vector2(267, 290), Vector2(477, 217)],
-	"civic": [Vector2(203, 255) * SCALE, Vector2(510, 213) * SCALE, Vector2(555, 347) * SCALE],
-	"harbor": [Vector2(457, 240) * SCALE]
-}
+const BELLS = {"market":Vector2(473,200),"ranch":Vector2(551,485),"civic":Vector2(390,433),"harbor":Vector2(450,409)}
+const FESTIVAL_SPOTS = {"auction":Vector2(470,348),"feast":Vector2(141,300),"contest":Vector2(481,311),"lantern":Vector2(511,464)}
+const SOCIAL_SPOTS = {
+	"beds":["ranch",Vector2(275,392)],"tea":["market",Vector2(154,300)],"well":["market",Vector2(378,281)],
+	"dock":["harbor",Vector2(465,500)],"yard":["harbor",Vector2(713,219)],"shore":["market",Vector2(432,429)],
+	"archive":["civic",Vector2(491,284)],"notice":["civic",Vector2(512,354)],"north":["market",Vector2(357,176)],
+	"workshop":["market",Vector2(577,427)],"clinic":["market",Vector2(601,297)],"office":["civic",Vector2(225,248)],
+	"jade":["market",Vector2(107,169)],"relic":["market",Vector2(268,173)]}
 const BLOCKS = {
 	"ranch": [Rect2(171, 19, 260, 116), Rect2(477, 25, 245, 125), Rect2(2, 64, 109, 81),
 		Rect2(400, 173, 300, 9), Rect2(391, 174, 13, 72), Rect2(393, 269, 14, 101),
@@ -53,6 +56,29 @@ static var land = {
 
 static func spawn(region: String, origin: String = "") -> Vector2:
 	return ARRIVAL.get(region + ":" + origin, ARRIVAL[region]) * SCALE
+
+static func light_phase(minute: float) -> int:
+	return int(minute >= 540) + int(minute >= 990) + int(minute >= 1170)
+
+static func light_tint(minute: float) -> Color:
+	var tones = [Color("f2d3a5"), Color("fff9eb"), Color("ffd19a"), Color("7089bc")]
+	var times = [390.0, 565.0, 1055.0, 1210.0]
+	for i in range(3):
+		if minute < times[i+1]:
+			var weight = smoothstep(times[i],times[i+1],minute)
+			return tones[i].lerp(tones[i+1],weight)
+	return tones[3]
+
+static func shift(minute: float) -> int:
+	return int(minute >= 540) + int(minute >= 990)
+
+static func street_event(state: Dictionary) -> int:
+	return posmod(int(state.day)+floori((float(state.life.minute)-360)/110.0),3)
+
+static func stop_for(person: Dictionary, minute: float, weather: String) -> Array:
+	if weather in ["降雨","暴雨"] and person.id == "captain" and minute >= 540: return SOCIAL_SPOTS.tea
+	if weather in ["降雨","暴雨"] and person.id == "herbalist" and minute < 540: return SOCIAL_SPOTS.clinic
+	return SOCIAL_SPOTS[person.stops[shift(minute)]]
 
 static func plot(index: int) -> Rect2:
 	return Rect2(Vector2(42 + (index % 4) * 68, 194 + floori(index / 4.0) * 56) * SCALE, Vector2(57, 44) * SCALE)

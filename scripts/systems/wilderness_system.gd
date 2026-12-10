@@ -6,6 +6,11 @@ const QUALITY_MULT = [0.35, 0.7, 1.0, 1.8]
 const FIRST_RESPAWN = 18.0
 const ROAM_ROTATION = 36.0
 const PLANT_REGROWTH = 45.0
+const HEAT_BONUS = [1.0, 1.10, 1.22, 1.35, 1.55, 1.80]
+const BEHAVIOR = {"boar":"pack","snow_wolf":"pack","ibex":"pack","yak":"pack",
+	"tiger":"predator","trex":"predator","falcon":"predator","snow_leopard":"predator","monitor":"predator",
+	"toad":"ambush","beetle":"ambush","scorpion":"ambush","viper":"ambush",
+	"fox":"guide","owl":"guide","capybara":"guide","panda":"guide","unicorn":"guide"}
 var state: Dictionary
 var rng: RNGService
 var life: LifeSystem
@@ -24,6 +29,7 @@ func _init(shared: Dictionary, randoms: RNGService, living: LifeSystem, farming:
 	life = living
 	farm = farming
 	voyage = sailing
+	data.merge({"heat":0, "champion_seen":false, "wild_discoveries":{}, "trail_bait":[], "encounter_claims":{}})
 	for region in HabitatPlan.REGIONS:
 		animal_pools[region] = LifeCatalog.all("animals").filter(func(animal): return animal.habitat == region)
 		plant_pools[region] = LifeCatalog.all("crops").filter(func(crop): return crop.get("habitat", "") == region)
@@ -61,12 +67,26 @@ func _spawn(region: String, slot: int, departed_species: String = "") -> void:
 		pool = pool.filter(func(animal): return not animal.get("livestock", false))
 	var unique = pool.filter(func(animal): return animal.id != departed_species and not native.any(func(other): return other.species == animal.id))
 	var species = _pick(unique if not unique.is_empty() else (pool if not pool.is_empty() else animal_pools[region]), 0.14)
-	var specimen = _specimen(species, "livestock" if species.get("livestock", false) else ("cub" if cub else "animal"))
+	if region == "wild" and state.get("format_version", 0) >= 5 and state.day == 1 and slot in [6, 8] and data.combat.get("kills", 0) < 2:
+		species = LifeCatalog.find("animals", "boar")
+	var specimen = _specimen(species, "livestock" if species.get("livestock", false) else ("cub" if cub else "animal"), region)
 	if specimen.kind == "livestock": specimen["age"] = species.maturity
 	var home: Vector2 = HabitatPlan.SITES[region][slot] * HabitatPlan.SCALE
 	specimen.merge({"habitat": region, "slot": slot, "x": home.x, "y": home.y, "attempts": 0,
-		"aggressive": not cub and species.get("aggressive", false), "danger": species.danger, "tameable":species.rarity>=3}, true)
+		"aggressive": not cub and species.get("aggressive", false), "danger": species.danger, "tameable":species.rarity>=3,
+		"behavior":BEHAVIOR.get(species.id, "docile")}, true)
+	if spawn_leader(region, slot, specimen): specimen["name"] = "冠首 · " + specimen.name
+	if region == data.region and heat_level() >= 5 and not data.champion_seen and specimen.kind == "animal":
+		data.champion_seen = true
+		specimen.merge({"champion":true, "name":"狂化 · " + specimen.name, "danger":int(specimen.danger) + 1,
+			"aggressive":true, "value":int(specimen.value) * 2, "variant":"星辉"}, true)
 	data.encounters.append(specimen)
+
+func spawn_leader(region: String, slot: int, specimen: Dictionary) -> bool:
+	if slot < 10 or specimen.kind != "animal" or specimen.behavior != "pack": return false
+	if residents(region).any(func(other): return other.species == specimen.species and other.get("leader",false)): return false
+	specimen["leader"] = true
+	return true
 
 func residents(region: String) -> Array:
 	return data.encounters.filter(func(animal): return animal.get("habitat", "wild") == region)
@@ -82,7 +102,7 @@ func forage(index: int) -> String:
 	if crop.is_empty(): return "这里的种子还在再生。"
 	var err = life.guard(4)
 	if not err.is_empty(): return err
-	var count = rng.integer("forage", 2, 3)
+	var count = rng.integer("forage", 2, 3) * (2 if data.minute < 540 else 1)
 	farm.store_seeds(crop.id, count)
 	life.spend(4, 8)
 	var patch: Dictionary = data.seed_patches[region][index]
@@ -99,12 +119,82 @@ func _depart(item: Dictionary) -> void:
 
 func tick(delta: float, player: Vector2 = Vector2.INF) -> void:
 	data.wild_time += delta
+	if not data.trail_bait.is_empty() and data.wild_time >= data.trail_bait[3]: data.trail_bait.clear()
 	for key in data.respawn_at.keys():
 		if data.wild_time < data.respawn_at[key]: continue
 		var site = key.split(":")
 		_spawn(site[0], int(site[1]))
 		data.respawn_at.erase(key)
 	_rotate_distant_animals(player)
+
+func heat_level() -> int:
+	return clampi(int(data.heat / 20.0), 0, 5)
+
+func heat_rate() -> float:
+	return HEAT_BONUS[heat_level()] * (1.25 if data.minute >= 1050 else 1.0)
+
+func add_heat(amount: int) -> void:
+	data.heat = mini(100, int(data.heat) + amount)
+
+func clear_heat() -> void:
+	data.heat = 0
+	data.champion_seen = false
+	data.trail_bait.clear()
+
+func trigger_hazard(index: int) -> bool:
+	var key = "trap:%s:%d" % [data.region,index]
+	if data.resource_uses.has(key): return false
+	data.resource_uses[key] = 1
+	return true
+
+func trail_bait(at: Vector2) -> String:
+	var err = life.guard()
+	if not err.is_empty(): return err
+	if data.region not in HabitatPlan.REGIONS: return "诱饵只能在荒野投放。"
+	var index = data.bag.find_custom(func(b): return b.kind == "fish" or b.get("species","") == "fresh_meat")
+	if int(farm.data.outputs.get("carrot", 0)) > 0: farm.data.outputs.carrot -= 1
+	elif index >= 0: data.bag.remove_at(index)
+	else: return "需要一份胡萝卜、鱼或鲜兽肉。"
+	data.trail_bait = [data.region, at.x, at.y, data.wild_time + 20.0]
+	return ""
+
+func follow_guide(uid: String) -> Dictionary:
+	var animal = encounter(uid)
+	if animal.is_empty() or not life.guard().is_empty(): return {}
+	if animal.get("guided",false): return {}
+	var index = data.bag.find_custom(func(item): return item.kind == "fruit")
+	if index < 0: return {}
+	data.bag.remove_at(index)
+	animal["guided"] = true
+	var point: Vector2 = HabitatPlan.secret_sites(data.region)[0]
+	animal["guide_goal"] = [point.x,point.y]
+	return {"point":point,"name":animal.name}
+
+func roadside(region: String) -> Array:
+	var anchors = HabitatPlan.secret_sites(region)
+	var seed = absi(hash("%s:%d:%d" % [region,state.day,state.seed]))
+	var first: Vector2 = anchors[0] + Vector2(70 if seed % 2 == 0 else 0, -68)
+	var second: Vector2 = anchors[1] + Vector2(96,120 if seed % 3 == 0 else 65)
+	var result: Array = []
+	if HabitatPlan.walkable(region,first): result.append({"title":"行脚货郎","door":first,"owner":"以物换种","page":13,"selected":"wayfarer","local":true})
+	if HabitatPlan.walkable(region,second): result.append({"title":"半埋商碑","door":second,"owner":"寻找秘境线索","page":13,"selected":"rubbing","local":true})
+	return result
+
+func wayfarer() -> String:
+	var key = "%d:%s" % [state.day,data.region]
+	if data.encounter_claims.has(key): return "货郎今日已收摊。"
+	var err = life.guard()
+	if not err.is_empty(): return err
+	var items: Array = data.combat.expedition_bag
+	var index = items.find_custom(func(item): return item.kind == "trophy" and item.get("quality","") in ["完整","完美","绝世"])
+	if index < 0: return "货郎要一件完整或更好的远征战利品。"
+	var item: Dictionary = items[index]
+	err = life.tx.commit("行脚货郎收购_"+item.name,roundi(item.value*1.30),0)
+	if not err.is_empty(): return err
+	items.remove_at(index)
+	farm.store_seeds(plant_pools[data.region][0].id,2)
+	data.encounter_claims[key] = true
+	return ""
 
 func _rotate_distant_animals(player: Vector2) -> void:
 	var region: String = data.region
@@ -138,8 +228,10 @@ func _pick(entries: Array, rare_bonus: float = 0) -> Dictionary:
 		if roll <= 0: return entry
 	return entries[-1]
 
-func _specimen(species: Dictionary, kind: String) -> Dictionary:
+func _specimen(species: Dictionary, kind: String, region: String = "") -> Dictionary:
 	var roll = rng.fraction("world")
+	if not region.is_empty() and region == data.region:
+		roll /= 1.0 + (.75 if heat_level() >= 3 else 0.0) + (2.0 if region == "snow" and state.today_weather == "寒潮" else 0.0) + (.33 if data.minute >= 1050 else 0.0)
 	var variant = "原色"
 	var color = str(species.color)
 	var multiplier = 1.0
@@ -215,6 +307,7 @@ func encounter(uid: String) -> Dictionary:
 	return {}
 
 func capture_chance(item: Dictionary, trap: int) -> float:
+	if item.get("baited_until", 0) > data.wild_time: return maxf(.90, clampf(.88 - (item.rarity - 1) * .18 + (trap - 1) * .18, .06, .95))
 	return clampf((.45 if item.get("hp",999) <= item.get("max_hp",100)*.35 or item.get("stagger",0)>0 else 0) + 0.88 - (item.rarity - 1) * 0.18 - (item.variant_factor - 1) * 0.13 + (trap - 1) * 0.18 + life.bonus("capture"), 0.06, 0.95)
 
 func capture(uid: String, trap: int) -> String:
@@ -268,32 +361,40 @@ func hunt(uid: String, skill: float = 0.5) -> String:
 	result = "获得【%s】%s。完美素材可用于制作饰品与摆件。" % [loot.quality, loot.name]
 	return ""
 
-func gather(kind: String) -> String:
+func gather(kind: String, strike: bool = false) -> String:
 	if data.region not in HabitatPlan.REGIONS: return "请先到野外。"
 	if not HabitatPlan.PLACES[data.region].any(func(place): return place[2] == kind) or kind not in ["wood", "ore", "fruit"]:
 		return "这片区域没有这种资源。"
 	var tool = "axe" if kind == "wood" else ("pickaxe" if kind == "ore" else "")
-	var err = _guard(data.region, tool, 8)
+	var err = _guard(data.region, "" if strike else tool, 4 if strike else 8)
 	if not err.is_empty(): return err
 	var key = kind if data.region == "wild" else str(data.region) + ":" + kind
 	if data.resource_uses.get(key, 0) >= 5: return "这里今天的资源已采完，明天再来。"
 	data.resource_uses[key] = data.resource_uses.get(key, 0) + 1
-	life.spend(8, 18)
+	life.spend(4 if strike else 8, 6 if strike else 18)
 	if kind == "fruit":
-		var rare = rng.fraction("world") < 0.12 + life.bonus("harvest")
-		var fruit = {"uid": life.uid("fruit"), "kind": "fruit", "name": "星露果" if rare else "山野莓果", "nutrition": 40 if rare else 18,
+		var rain = state.today_weather in ["降雨","暴雨"] and data.region in ["wild","wetland"]
+		var rare = rng.fraction("world") < 0.12 + life.bonus("harvest") + (.28 if rain else 0.0)
+		var fruit = {"uid": life.uid("fruit"), "kind": "fruit", "name": ("雨露竹荪" if rain else "星露果") if rare else "山野莓果", "nutrition": 40 if rare else 18,
 			"value": 14000 if rare else 2500, "shape": "fruit", "color": "b2a5d8" if rare else "d48c83", "rarity": 3 if rare else 1}
 		data.bag.append(fruit)
+		if data.minute < 540:
+			var extra = fruit.duplicate()
+			extra.uid = life.uid("fruit")
+			data.bag.append(extra)
 		result = "摘到了" + fruit.name + "，可以吃掉或出售。"
 	else:
 		var count = rng.integer("world", 2, 4) + level(tool) + int(enhancement(tool) / 3)
+		if strike: count *= 2
 		data.materials[kind] += count
 		result = "获得 %d 份%s" % [count, LifeCatalog.materials()[kind].name]
 		if kind == "ore":
-			var chance = 0.08 + level(tool) * 0.07 + enhancement(tool) * 0.018 + life.bonus("ore")
+			var chance = 0.08 + level(tool) * 0.07 + enhancement(tool) * 0.018 + life.bonus("ore") + heat_level() * .04
+			if CivicSystem.edict_active(state,"bounty"): chance *= 1.40
 			if rng.fraction("world") < chance:
 				var rare = "astral" if rng.fraction("world") < 0.18 + enhancement(tool) * 0.025 else "glimmer"
 				data.materials[rare] += 1
+				add_heat(12)
 				result += "，还发现了" + LifeCatalog.materials()[rare].name
 	result += "。"
 	return ""
@@ -303,7 +404,7 @@ func remaining_resource(kind: String) -> int:
 	return maxi(0, 5 - data.resource_uses.get(key, 0))
 
 func fishing_error(method: String) -> String:
-	if not life.is_unlocked("fishing"): return "第 2 天开放河岸与竹溪垂钓。"
+	if not life.is_unlocked("fishing"): return life.lock_reason("fishing")
 	if data.region not in HabitatPlan.REGIONS and data.region != "sea": return "请先到钓点或乘船出海。"
 	if not hooked_fish.is_empty(): return "先收完这一竿。"
 	var rod = method == "rod"
@@ -325,7 +426,7 @@ func reel_settings(fish: Dictionary) -> Dictionary:
 	var strength = (float(fish.rarity) - 1) * 0.35 + minf(fish.size / 65.0, 2.8) * 0.39
 	strength += (float(fish.variant_factor) - 1) * 0.14
 	return {"gain": (13.0 + level("rod") * 1.5 + enhancement("rod") * 0.45) / (1 + strength),
-		"drain": 5.0 + strength * 2.15, "deadline": 12.0}
+		"drain": (5.0 + strength * 2.15) * (.77 if life.home.active_talent()=="fish" else 1.0), "deadline": 12.0}
 
 func finish_fishing(landed: bool) -> String:
 	if hooked_fish.is_empty(): return "这条鱼已经结算。"
@@ -364,6 +465,7 @@ func _roll_fish(method: String) -> Dictionary:
 	return catch
 
 func _land_fish(catch: Dictionary) -> void:
+	if data.region == "sea": catch["origin"] = "sea"
 	data.bag.append(catch)
 	life.record("fish", catch)
 
@@ -397,7 +499,7 @@ func craft(id: String) -> String:
 	var selected: Array = []
 	for i in range(data.bag.size()):
 		var item = data.bag[i]
-		if item.kind == "trophy" and item.quality == "完美" and item.part == recipe.part: selected.append(i)
+		if item.kind == "trophy" and item.quality in ["完美","绝世"] and item.part == recipe.part: selected.append(i)
 	if selected.size() < recipe.count: return "需要 %d 份完美%s。" % [recipe.count, "皮毛" if recipe.part == "fur" else "牙角"]
 	for material in recipe.materials:
 		if data.materials[material] < recipe.materials[material]: return "缺少" + LifeCatalog.materials()[material].name + "。"

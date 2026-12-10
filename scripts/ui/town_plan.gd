@@ -16,7 +16,7 @@ const PLACES = [
 	{"title": "原石铺", "owner": "老周", "door": Vector2(130, 166), "page": 1},
 	{"title": "古玩斋", "owner": "林掌柜", "door": Vector2(250, 166), "page": 2},
 	{"title": "粮食商会", "owner": "苏闻", "door": Vector2(400, 166), "page": 4},
-	{"title": "万物客栈 · 租屋", "owner": "七日租约与房型咨询", "door": Vector2(561, 170), "page": 9},
+	{"title": "万物客栈 · 宅契", "owner": "永久买断与宅院扩建", "door": Vector2(561, 170), "page": 9},
 	{"title": "去西郊农庄", "owner": "独立耕地与牧场", "door": Vector2(186, 401), "page": 3, "region": "ranch"},
 	{"title": "市闻告示", "owner": "今日消息与生活手账", "door": NOTICE + Vector2(0, 12), "page": 5},
 	{"title": "春来饭店", "owner": "临街热饭与小菜", "door": Vector2(112, 297), "page": 7},

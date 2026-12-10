@@ -29,6 +29,15 @@ func render(page: int) -> void:
 
 func _routes() -> void:
 	var voyage: VoyageSystem = ui.game.voyage
+	if CivicSystem.hearts_for(ui.game.state,"captain") >= 4:
+		var danger = "今日暴雨，过迷雾远海应减速。" if ui.game.state.today_weather == "暴雨" else "浅湾东侧、珊瑚南端有暗礁。"
+		ui._note(ui.content,"water","阮船长的潮簿",danger+" 舱内珍货估值超 ¥1,450 时，留心黑帆包抄。")
+	if voyage.data.get("galley_ready",false):
+		ui._note(ui.content,"wheat","春来鱼脍已装进食篮","下一趟远航，船速与炮击装填速度 +20%。")
+	var rations: bool = voyage.data.get("rations",false)
+	_action(ui.content,"胡萝卜干粮 · " + ("启用" if rations else "停用"),func():
+		voyage.data["rations"] = not rations
+		return "", "开启后每趟消耗谷仓 2 份胡萝卜，增加 22 补给。")
 	for route in LifeCatalog.all("routes"):
 		var id: String = route.id
 		var port = ui._column(ui._panel(ui.content), 8)
@@ -38,8 +47,8 @@ func _routes() -> void:
 		if id=="star" and not ui.game.civic.bundle_complete("voyage"): reason="潮平远航包竣工后开放"
 		_action(port, "%s · 启航 %s" % [route.name, UITheme.money(route.fee)], func():
 			var err = voyage.sail(id)
-			if err.is_empty(): ui._travel("sea")
-			return err, "按方向键或 WASD 驾驶。按 M 标记航点，暗礁与风浪区域有暖色浪花。", reason, route.fee)
+			if err.is_empty(): ui._travel("sea",true)
+			return err, "左键蓄力鱼叉，右键舷炮，R 声呐搜寻沉船。", reason, route.fee)
 
 func _shipyard() -> void:
 	var voyage: VoyageSystem = ui.game.voyage
@@ -63,6 +72,23 @@ func _shipyard() -> void:
 		_action(workbench, "%s %s" % [part[1], UITheme.money(cost) if cost > 0 else "已改满"], func(): return voyage.upgrade(kind),
 			"改装完成。", "已改装三次" if cost == 0 else "", cost)
 	ui.content.add_child(ui._label("每级龙骨增加 22 船体，每级货舱多装一箱。", 16, UITheme.MUTED))
+	_armory(voyage)
+
+func _armory(voyage: VoyageSystem) -> void:
+	ui._section(ui.content,"四槽船用武装","cut","海兽硬鳞 %d" % voyage.data.sea_materials)
+	var rack = ui._grid(ui.content,2,385)
+	var slots = {"bow":"船首 · 左键","side":"舷炮 · 右键 / Q","stern":"船尾 · Space","mast":"桅杆 · R"}
+	for slot in VoyageSystem.ARMAMENTS:
+		var key: String = slot
+		var group = ui._column(ui._panel(rack),7)
+		group.add_child(ui._label(slots[key],18,UITheme.GOLD))
+		for i in range(3):
+			var tier = i
+			var current = int(voyage.data.armaments[key])
+			var title: String = VoyageSystem.ARMAMENTS[key][tier]
+			var paid = tier == 0 or voyage.data.armed_parts.has("%s:%d"%[key,tier])
+			var price = "" if paid else (" · 2 铁矿" if tier == 1 else " · 2 星陨矿 + 硬鳞")
+			_action(group,title+price,func(): return voyage.fit_armament(key,tier),"武装已安装。","已安装" if current == tier else "",0 if paid else 8500*tier)
 
 func _shipping() -> void:
 	var voyage: VoyageSystem = ui.game.voyage
@@ -86,9 +112,11 @@ func _shipping() -> void:
 
 func _logbook() -> void:
 	var v = ui.game.voyage.data
-	ui._section(ui.content, "已测绘海图 %d / 4" % v.chart.size(), "book", "已完成 %d 趟往返" % v.returns)
+	ui._section(ui.content, "已测绘海图 %d / 4" % v.chart.size(), "book", "海王印记 %d / 4 · 往返 %d 趟" % [v.sea_marks.size(),v.returns])
 	for route in LifeCatalog.all("routes"):
-		ui.content.add_child(ui._label("%s · %s" % [route.name, "第 %d 天完成记录" % v.chart[route.id] if v.chart.has(route.id) else "航标尚未测绘"], 17, UITheme.MUTED))
+		var chart = "第 %d 天完成记录" % v.chart[route.id] if v.chart.has(route.id) else "航标尚未测绘"
+		var king = "海王印记已入库" if v.sea_marks.has(route.id) else SeaBossSystem.NAMES[route.id]
+		ui.content.add_child(ui._label("%s · %s · %s" % [route.name,chart,king],17,UITheme.MUTED))
 	for entry in v.logs:
 		ui.content.add_child(ui._label(entry, 16))
 
@@ -99,6 +127,14 @@ func _at_sea() -> void:
 	ui._section(ui.content, LifeCatalog.find("routes", route).name, "water",
 		"船体 %d / %d · 补给 %d%%" % [voyage.data.hull, voyage.hull_max(), voyage.data.stores])
 	match selected:
+		"hold":
+			ui._note(ui.content,"crate","船舱 %d / %d"%[voyage.data.sea_hold.size(),voyage.salvage_capacity()],"临时收获估值 %s。船体失守会遗失货物。按 H 标记返港航线。"%UITheme.money(voyage.cargo_value()))
+			for i in range(voyage.data.sea_hold.size()):
+				var item: Dictionary = voyage.data.sea_hold[i]
+				var index = i
+				var box = ui._column(ui._panel(ui.content),9)
+				box.add_child(ui._label("%s · %s" % [item.name,UITheme.money(item.value)],18))
+				_action(box,"弃货",func(): return voyage.jettison(index),"已卸下这份海货。")
 		"survey":
 			ui._note(ui.content, "book", SeaPlan.POINTS[route][0][0], "记录位置及海况，给临川港留下新的航标资料。每片海域首次测绘增加 5 声望。")
 			_action(ui.content, "测绘航标", voyage.survey, "航标已记入海图，声望 +5。", "已绘入海图" if voyage.data.chart.has(route) else "")

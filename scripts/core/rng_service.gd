@@ -1,7 +1,7 @@
 class_name RNGService
 extends RefCounted
 
-const NAMES = ["market", "loot", "appraisal", "blindbox", "npc", "world", "casino", "civic", "forage", "combat", "boss"]
+const NAMES = ["market", "loot", "appraisal", "blindbox", "npc", "world", "casino", "civic", "forage", "combat", "boss", "sea_combat"]
 var streams: Dictionary = {}
 
 func _init(master_seed: int = 1) -> void:

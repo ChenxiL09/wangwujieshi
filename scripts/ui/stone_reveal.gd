@@ -2,10 +2,12 @@ class_name StoneReveal
 extends Control
 
 signal collected
+signal sold_to_guest
 signal sound(cue: String)
 var item: Dictionary
 var invested = 0
 var sale = 0
+var rush_offer = 0
 var less_motion = false
 var elapsed = 0.0
 var revealed = false
@@ -65,7 +67,15 @@ func _ready() -> void:
 	collect.text = "收进仓库"
 	collect.custom_minimum_size.y = 48
 	collect.pressed.connect(func(): collected.emit())
-	result_box.add_child(collect)
+	var actions = HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	result_box.add_child(actions)
+	actions.add_child(collect)
+	if rush_offer > 0:
+		var sell = Button.new()
+		sell.text = "急客买断 · "+UITheme.money(rush_offer)
+		sell.pressed.connect(func():sold_to_guest.emit())
+		actions.add_child(sell)
 	result_box.visible = false
 	skip_button = Button.new()
 	skip_button.text = "跳过动画 · Esc"
@@ -99,9 +109,10 @@ func _show_result() -> void:
 		return
 	revealed = true
 	status.text = "出玉了！看看这块石头的成色。" if sale > invested else "切面已揭晓 · 每块石头都有自己的答案。"
+	if rush_offer > 0: status.text = "出绿了 · "+("帝王绿！" if item.hidden.quality >= 5 and item.hidden.color >= 5 else "冰种好料！")
 	result_box.visible = true
 	skip_button.visible = false
-	result_box.get_child(result_box.get_child_count() - 1).grab_focus()
+	result_box.get_child(result_box.get_child_count() - 1).get_child(0).grab_focus()
 	sound.emit("reveal")
 
 class CutCanvas extends Control:

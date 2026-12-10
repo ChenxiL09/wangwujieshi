@@ -3,6 +3,8 @@ extends RefCounted
 ## Entertainment chips have an explicit lifetime redemption cap; no hidden rigged deck.
 
 const HANDS = ["高牌", "一对", "两对", "三条", "顺子", "同花", "葫芦", "四条", "同花顺"]
+const SECRET = {"telegram":["海运古玩内幕电报",110], "chart":["竹溪藏宝拓片",85], "cabinet":["紫檀八宝展柜",360],
+	"favor":["偏星骰 · 偏向所猜一侧",40], "tide":["返潮骰 · 猜错退三成",30], "talisman":["观牌护符 · 下一局窥一张底牌",70]}
 var state: Dictionary
 var life: LifeSystem
 var rng: RNGService
@@ -13,6 +15,29 @@ func _init(shared: Dictionary, living: LifeSystem, randoms: RNGService) -> void:
 	state = shared
 	life = living
 	rng = randoms
+	data.merge({"secret":{},"active_dice":"","talisman":false,"telegram":{}})
+
+func exchange_secret(id: String) -> String:
+	if id not in SECRET: return "秘阁没有这件货。"
+	if not life.is_unlocked("casino"): return life.lock_reason("casino")
+	var err = life.guard()
+	if not err.is_empty(): return err
+	if data.chips < SECRET[id][1]: return "筹码不够。"
+	if id in ["favor","tide"] and not data.active_dice.is_empty(): return "先用完手头的奇物骰。"
+	if id == "talisman" and data.talisman: return "你已经有一枚未使用的观牌护符。"
+	if id in ["chart","cabinet"] and data.secret.has(id): return "此物限换一件。"
+	if id == "telegram" and int(data.telegram.get("day",0)) == int(state.day)+1: return "你已拿到明日的电报。"
+	data.chips -= SECRET[id][1]
+	data.secret[id] = int(state.day)
+	match id:
+		"telegram": data.telegram = FuturesSystem.lock_bulletin(state,"sea_relic")
+		"chart":
+			life.data.bag.append({"uid":life.uid("rubbing"),"kind":"chart","name":"竹溪藏宝拓片","species":"casino_chart","value":0,"rarity":4})
+		"cabinet":
+			life.data.warehouse.append({"uid":life.uid("cabinet"),"id":"rosewood_cabinet","kind":"crafted","name":"紫檀八宝展柜","rarity":5,"shape":"treasure","slot":"decor","value":90000})
+		"favor","tide": data.active_dice = id
+		"talisman": data.talisman = true
+	return ""
 
 func buy(chips: int) -> String:
 	if chips not in [100, 500]: return "请选择 100 或 500 枚筹码。"
@@ -44,11 +69,17 @@ func dice(choice: String, stake: int) -> String:
 	if data.chips < stake: return "娱乐筹码不足。"
 	data.chips -= stake
 	var rolls = [rng.integer("casino", 1, 6), rng.integer("casino", 1, 6), rng.integer("casino", 1, 6)]
+	var token: String = data.active_dice
+	data.active_dice = ""
+	if token == "favor":
+		var replacement = rng.integer("casino",1,6)
+		var selected = rolls.find(rolls.min() if choice == "big" else rolls.max())
+		rolls[selected] = maxi(rolls[selected],replacement) if choice == "big" else mini(rolls[selected],replacement)
 	data["last_rolls"] = rolls
 	var total = rolls[0] + rolls[1] + rolls[2]
 	var triple = rolls[0] == rolls[1] and rolls[1] == rolls[2]
 	var won = not triple and ((choice == "big" and total >= 11) or (choice == "small" and total <= 10))
-	var payout = floori(stake * 1.8) if won else 0
+	var payout = floori(stake * 1.8) if won else (floori(stake*.3) if token == "tide" else 0)
 	data.chips += payout
 	data.history = "骰子 %d · %d · %d，合计 %d。%s，筹码 %s%d。" % [rolls[0], rolls[1], rolls[2], total, "豹子，庄家赢" if triple else ("你猜中了" if won else "没有猜中"), "+" if payout > stake else "", payout - stake]
 	return ""
@@ -68,6 +99,8 @@ func deal(stake: int = 25) -> String:
 	data.chips -= stake
 	data.round = {"player": deck.slice(0, 2), "dealer": deck.slice(2, 4), "board": deck.slice(4, 9), "stage": 0,
 		"wager": stake, "stake": stake, "raised": false, "finished": false, "result": ""}
+	data.round["peek"] = data.talisman
+	data.talisman = false
 	return ""
 
 func poker(action: String) -> String:

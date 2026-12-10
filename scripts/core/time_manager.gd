@@ -43,6 +43,7 @@ func day_open() -> void:
 	state.market.grain_index["signal"] = res.signal
 	state.market.grain_index["components"] = res.components
 	PriceModel.apply_open_close(state.market.grain_index, res.change, state.cfg.grain.open_share)
+	futures.open_expedition_markets()
 	futures.mark_to_market(true)  # 开盘盯市：触发预警
 	state.phase = "operate"
 

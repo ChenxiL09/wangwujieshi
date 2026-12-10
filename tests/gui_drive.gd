@@ -71,7 +71,7 @@ func _ready() -> void:
 	_check(ui.town.enabled and not ui.shop_open, "Esc 走出商铺")
 	await _click("地图 M")
 	var before_guide = ui.town.player
-	await _click("去西郊农庄")
+	await _click("西郊农庄")
 	_check(ui.town.player == before_guide and ui.town.guide_page == 3, "地图只指路，不瞬移人物")
 	await _next_day()
 	await _enter(3)
@@ -186,6 +186,7 @@ func _key(code: Key) -> void:
 	event.pressed = true
 	get_viewport().push_input(event, true)
 	await _frames()
+	while ui.presentation.crossing: await get_tree().process_frame
 	event = event.duplicate()
 	event.pressed = false
 	get_viewport().push_input(event, true)
@@ -238,6 +239,7 @@ func _click(text: String, selected: Button = null) -> void:
 		if not activated.value:
 			_check(false, "鼠标未触发按钮：%s，位置 %s，悬停 %s，窗口焦点 %s" % [text, event.position, get_viewport().gui_get_hovered_control(), get_window().has_focus()])
 	await _frames()
+	while ui.presentation.crossing: await get_tree().process_frame
 
 func _demo() -> void:
 	ui.audio.enabled = true

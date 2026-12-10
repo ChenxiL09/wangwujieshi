@@ -3,6 +3,8 @@ extends RefCounted
 
 const GOODS = ["盐茶箱", "青瓷器皿", "药草包", "烘干稻种", "丝布卷"]
 const UPGRADE_COSTS = [26000, 56000, 96000]
+const ARMAMENTS = {"bow":["锁链鱼叉炮","破浪撞角","星陨雷光炮"],"side":["青铜散弹炮","断帆链弹","符文雷火炮"],
+	"stern":["顺风急转舵","沉水雷阵","深海电拖网"],"mast":["海底声呐","高能探照灯","镇海招财幡"]}
 var state: Dictionary
 var life: LifeSystem
 var data: Dictionary:
@@ -15,6 +17,11 @@ func _init(shared: Dictionary, living: LifeSystem) -> void:
 		state.voyage = {"hull": 100.0, "stores": 100.0, "hull_upgrade": 0, "hold_upgrade": 0, "order": {},
 			"active": life.data.region == "sea", "escort": false, "chart": {}, "rescue": {}, "delivered": {}, "berth": "",
 			"returns": 0, "surveys": 0, "logs": [], "sailed": 0.0, "notice": ""}
+	data.merge({"sea_hold":[],"serial":0,"region_format":0,"armaments":{},"armed_parts":{},"sea_marks":{},"sea_materials":0})
+	for slot in ARMAMENTS: data.armaments.merge({slot:0})
+	if data.region_format < 1:
+		life.data.positions.erase("sea")
+		data.region_format = 1
 
 func level() -> int:
 	return int(LifeCatalog.find("boats", life.data.boat).get("level", 0))
@@ -24,6 +31,37 @@ func hull_max() -> int:
 
 func hold() -> int:
 	return level() + int(data.hold_upgrade)
+
+func salvage_capacity() -> int:
+	return maxi(3, 3 + hold() * 2 - int(data.order.get("crates",0)))
+
+func cargo_value() -> int:
+	return int(data.sea_hold.reduce(func(total, item): return total + int(item.get("value",0)), 0))
+
+func store(item: Dictionary) -> bool:
+	if not data.active or data.sea_hold.size() >= salvage_capacity(): return false
+	data.sea_hold.append(item)
+	return true
+
+func jettison(index: int) -> String:
+	if index < 0 or index >= data.sea_hold.size(): return "没有这份海货。"
+	data.sea_hold.remove_at(index)
+	return ""
+
+func fit_armament(slot: String, tier: int) -> String:
+	if life.data.region not in ["harbor","market"] or data.active or level() <= 0: return "返港后到船坞改装。"
+	if not ARMAMENTS.has(slot) or tier < 0 or tier > 2: return "没有这项武装。"
+	var id = "%s:%d" % [slot,tier]
+	if tier != 0 and not data.armed_parts.has(id):
+		var material = "ore" if tier == 1 else "astral"
+		if life.data.materials[material] < 2 or data.sea_materials < tier-1: return "需要 2 份%s%s。" % [LifeCatalog.materials()[material].name, "和 1 枚海兽硬鳞" if tier > 1 else ""]
+		var err = life.pay("船坞武装_"+ARMAMENTS[slot][tier], 8500 * tier)
+		if not err.is_empty(): return err
+		life.data.materials[material] -= 2
+		data.sea_materials -= tier - 1
+		data.armed_parts[id] = true
+	data.armaments[slot] = tier
+	return ""
 
 func buy_boat(id: String) -> String:
 	var info = LifeCatalog.find("boats", id)
@@ -86,7 +124,15 @@ func sail(route_id: String) -> String:
 	life.data.route = route_id
 	life.data.region = "sea"
 	life.data.positions.erase("sea")
+	data.serial += 1
+	data.sea_hold.clear()
+	data["galley_active"] = data.get("galley_ready",false)
+	data["galley_ready"] = false
 	data.merge({"active": true, "escort": false, "sailed": 0.0, "stores": 100.0, "notice": "准备启航。"}, true)
+	var crops: Dictionary = state.farm.get("outputs",{})
+	if int(crops.get("carrot",0)) >= 2 and data.get("rations",false):
+		crops.carrot -= 2
+		data.stores += 22
 	return ""
 
 func travel(position: Vector2, distance: float, delta: float, fast: bool) -> String:
@@ -103,12 +149,19 @@ func travel(position: Vector2, distance: float, delta: float, fast: bool) -> Str
 		data.notice = "进入暗礁或风浪区。减速，尽快驶离。"
 	else: data.notice = "船况平稳。" if not data.escort else "正在拖带遇险船只，请返航。"
 	if data.hull > 0 and data.stores > 0: return ""
+	return wreck()
+
+func wreck() -> String:
+	if not data.active: return ""
+	var route: String = life.data.route
 	data.order = {} if data.order.get("route", "") == route else data.order
 	data.active = false
+	data["galley_active"] = false
 	data.escort = false
 	data.hull = 25.0
-	_log("遇险拖回临川港。该航线货单作废。")
-	return "船只无法继续航行，已由救援拖回临川港。该航线货单作废。"
+	data.sea_hold.clear()
+	_log("遇险拖回临川港。临时海货与待交货单已遗失。")
+	return "船已失去航行能力，临时海货与待交货单遗失。救援船将你拖回临川港。"
 
 func survey() -> String:
 	var route: String = life.data.route
@@ -163,6 +216,19 @@ func repair() -> String:
 func dock() -> void:
 	if not data.active: return
 	data.active = false
+	data["galley_active"] = false
+	for item in data.sea_hold:
+		if item.kind == "sea_material": data.sea_materials += int(item.get("count",1))
+		else:
+			life.data.warehouse.append(item)
+			if item.has("king_route"):
+				if item.get("core",false) and not data.sea_marks.has(item.king_route): data.sea_materials += 1
+				data.sea_marks[item.king_route] = int(state.day)
+			if item.kind == "fish": life.record("fish", item)
+			elif item.kind == "treasure": life.record("treasures", item)
+	if not data.sea_hold.is_empty():
+		_log("安全卸下 %d 份海货，估值 %s。" % [data.sea_hold.size(), UITheme.money(cargo_value())])
+	data.sea_hold.clear()
 	if data.sailed >= 200: data.returns += 1
 	_log("完成%s航程，驶过约 %.1f 海里。" % [LifeCatalog.find("routes", life.data.route).name, data.sailed / 105.0])
 	if not data.escort: return

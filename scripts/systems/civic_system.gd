@@ -2,8 +2,12 @@ class_name CivicSystem
 extends RefCounted
 
 const RANKS = ["普通居民", "镇务科员", "副镇长", "镇长"]
-const REPUTATION = [20, 60, 120]
-const SERVICE = [3, 9, 17]
+const REPUTATION = [15, 45, 95]
+const REQUIREMENTS = ["完成 2 件居民委托", "竣工 2 组复兴包、讨伐 2 位领主", "竣工 4 组复兴包、结清商会契书"]
+const EDICTS = {"trade":["减税通商令","7 天内展台与春来成交价 +30%，镇务公账收入减半。"],
+	"bounty":["悬赏清野令","7 天内领主与海王悬赏 +40%，稀矿发现率提高。"],
+	"festival":["盛会筹办令","7 天内下次奇珍拍卖请来京城豪客。"]}
+const GALLERIES = {"coast":"浅湾鱼谱","wild":"竹影兽志","relics":"万物古藏","crops":"临川百草"}
 const TASKS = {
 	"ranch": ["踏访西郊农庄", "visit", 1], "meadow": ["画下风铃草原的路标", "visit", 1],
 	"snow": ["踏访雪松岭", "visit", 1], "wetland": ["调查芦湾湿地", "visit", 1],
@@ -33,6 +37,7 @@ func _init(shared: Dictionary, randoms: RNGService, living: LifeSystem) -> void:
 	if not state.has("civic"):
 		state.civic = {"day": 0, "visible": {}, "offers": [], "active": [], "service": 0, "visits": {},
 			"rank": 0, "elections": [], "projects": [], "fund": 0, "news": ""}
+	data.merge({"relationships":{}, "museum":{}, "edict":{}, "edict_day":0})
 
 func refresh() -> void:
 	if data.day == state.day: return
@@ -49,7 +54,116 @@ func refresh() -> void:
 			draw.append(person.id)
 			data.offers.append(_offer(person))
 		data.visible[area] = draw
-	if data.rank >= 3: data.fund += 3
+	if data.rank >= 3: data.fund += 1 if edict_active(state,"trade") else 3
+
+static func edict_active(shared: Dictionary, id: String) -> bool:
+	var edict = shared.get("civic", {}).get("edict", {})
+	return edict.get("id", "") == id and shared.day <= int(edict.get("until",0))
+
+func issue_edict(id: String) -> String:
+	if data.rank < 2 or not EDICTS.has(id): return "副镇长可在镇务所拟定商令。"
+	if int(data.edict_day) > 0 and state.day < data.edict_day + 7: return "这周已经颁布过商令。"
+	var err = life.guard()
+	if not err.is_empty(): return err
+	data.edict_day = int(state.day)
+	data.edict = {"id":id,"until":int(state.day)+6,"used":false}
+	data.news = EDICTS[id][0] + "生效。"
+	return ""
+
+static func prosperity(shared: Dictionary) -> int:
+	var works = shared.life.revival_bundles.values().filter(func(b): return b.get("complete",false)).size()
+	return clampi(1 + floori((works*2 + shared.civic.rank)/3.0),1,5)
+
+static func hearts_for(shared: Dictionary, npc: String) -> int:
+	var ties = shared.get("civic",{}).get("relationships",{}).get(npc,{})
+	return mini(5,floori(int(ties.get("points",0))/3.0))
+
+func gift_choices(npc: String) -> Array:
+	var person = LifeCatalog.find("townfolk",npc)
+	if person.is_empty(): return []
+	var result: Array = []
+	for i in range(life.data.bag.size()):
+		var item: Dictionary = life.data.bag[i]
+		if item.get("quality","") == "绝世" or item.get("boss",false): continue
+		var liked: bool = item.kind in person.likes or item.get("species","") in person.likes or item.get("origin","") in person.likes
+		if liked or item.kind in ["fruit","crafted","ingredient"]:
+			result.append({"source":"bag","index":i,"name":item.name,"liked":liked})
+	for id in person.likes:
+		if int(state.farm.outputs.get(id,0)) > 0: result.append({"source":"farm","index":id,"name":LifeCatalog.find("crops",id).get("name",LifeCatalog.find("farm_goods",id).get("name",id)),"liked":true})
+		elif int(life.data.materials.get(id,0)) > 0: result.append({"source":"material","index":id,"name":LifeCatalog.materials()[id].name,"liked":true})
+	for i in range(state.inventory.size()):
+		var item: Dictionary = state.inventory[i]
+		if (item.kind == "jade" and item.get("cut",false) and "jade" in person.likes) or (item.kind == "wheat" and "wheat" in person.likes):
+			result.append({"source":"inventory","index":i,"name":item.name if item.has("name") else "小麦一份","liked":true})
+	return result
+
+func gift(npc: String, source: String, index: Variant) -> String:
+	var entry = data.relationships.get_or_add(npc,{"points":0,"gift_day":0,"talk_day":0,"seen":0})
+	if entry.gift_day == state.day: return "今天已经送过礼物了。"
+	var choices = gift_choices(npc).filter(func(item): return item.source == source and item.index == index)
+	var err = life.guard()
+	if choices.is_empty() or not err.is_empty(): return "这份礼物暂时无法送出。" if err.is_empty() else err
+	match source:
+		"bag": life.data.bag.remove_at(int(index))
+		"farm":
+			state.farm.outputs[index] -= 1
+			if state.farm.special_crops.has(index):
+				state.farm.special_crops[index] = mini(state.farm.special_crops[index],state.farm.outputs[index])
+		"material": life.data.materials[index] -= 1
+		"inventory":
+			var item: Dictionary = state.inventory[int(index)]
+			if int(item.get("quantity",1)) > 1: item.quantity -= 1
+			else: state.inventory.remove_at(int(index))
+	entry.points = mini(15,int(entry.points)+(3 if choices[0].liked else 1))
+	entry.gift_day = int(state.day)
+	return ""
+
+func chat(npc: String) -> String:
+	var person = LifeCatalog.find("townfolk",npc)
+	if person.is_empty(): return ""
+	var entry = data.relationships.get_or_add(npc,{"points":0,"gift_day":0,"talk_day":0,"seen":0})
+	if int(entry.talk_day) != state.day:
+		entry.talk_day = int(state.day)
+		entry.points = mini(15,int(entry.points)+1)
+	var available = [1,3,5].filter(func(level): return level <= hearts_for(state,npc)).size()
+	var seen = int(entry.seen)
+	if seen < available:
+		entry.seen = seen + 1
+		return person.stories[seen]
+	if seen > 0: return person.stories[seen-1]
+	var shop_talk = {"lao_zhou":"窗下的光稳，你挑好了石头就拿来。", "lin":"台上都是刚收来的货。先别急着掏钱。", "chef":"里头还有座。赶夜路的话，我替你多添一勺汤。"}
+	return LifeCatalog.find("residents",npc).get("line",shop_talk.get(npc,"今天街上人不少。"))
+
+func gallery(id: String) -> Array:
+	match id:
+		"coast": return LifeCatalog.all("fish").filter(func(i): return i.water == "salt" and int(i.depth) == 0)
+		"wild": return LifeCatalog.all("animals").filter(func(i): return i.habitat == "wild")
+		"relics": return LifeCatalog.all("treasures")
+		"crops": return LifeCatalog.all("crops")
+	return []
+
+func gallery_seen(id: String, specimen: String) -> bool:
+	var branch: String = {"coast":"fish","wild":"animals","relics":"treasures","crops":"plants"}.get(id,"")
+	return life.data.collections.get(branch,{}).has(specimen)
+
+func gallery_level(id: String) -> int:
+	var works = gallery(id)
+	if works.is_empty(): return 0
+	var collected = works.filter(func(item): return gallery_seen(id,item.id)).size()
+	return [25,50,100].filter(func(ratio): return collected*100 >= ratio*works.size()).size()
+
+func claim_gallery(id: String) -> String:
+	var previous = int(data.museum.get(id,0))
+	var level = gallery_level(id)
+	if level <= previous: return "达到下一段馆藏进度后再来领奖。"
+	var err = life.tx.commit("镇志馆馆藏奖励_"+GALLERIES[id],(level-previous)*16000,0)
+	if not err.is_empty(): return err
+	data.museum[id] = level
+	state.reputation += (level-previous)*3
+	if level >= 3 and previous < 3:
+		life.data.warehouse.append({"uid":life.uid("museum"),"kind":"crafted","name":GALLERIES[id]+" · 馆藏标本展柜","value":58000,
+			"rarity":5,"shape":"treasure","slot":"decor","bonus":.08,"effect":"rest"})
+	return ""
 
 func _offer(person: Dictionary) -> Dictionary:
 	var options: Array = person.tasks.filter(func(id): return _available(id))
@@ -129,7 +243,8 @@ func _consume(id: String, units: int) -> void:
 func _award_service(order: Dictionary) -> void:
 	var rep = int(order.rep) + (2 if "neighbors" in data.projects else 0)
 	data.service += 1
-	data.fund += 20 + (8 if data.rank >= 3 else 0)
+	var revenue = 20 + (8 if data.rank >= 3 else 0)
+	data.fund += revenue/2 if edict_active(state,"trade") else revenue
 	state.reputation += rep
 	data.news = "委托完成，声望 +%d。" % rep
 	match int(order.gift):
@@ -145,26 +260,27 @@ func _award_service(order: Dictionary) -> void:
 			data.news += " 收到意外回礼：星纹捕捉器。"
 
 func election_error() -> String:
-	if data.rank >= 3: return "你已担任镇长。"
-	if int(state.day) % 30 != 0: return "每 30 天开放一次，在第 30、60、90 天依次举行。"
-	if data.elections.any(func(result): return result.day == state.day): return "本次议事会已登记结果。"
-	if state.reputation < REPUTATION[int(data.rank)] or data.service < SERVICE[int(data.rank)]:
-		return "需要声望 %d 和已完成委托 %d 件。" % [REPUTATION[int(data.rank)], SERVICE[int(data.rank)]]
+	var rank = int(data.rank)
+	if rank >= 3: return "你已担任镇长。"
+	if data.elections.any(func(result): return int(result.day) == int(state.day)): return "今天的议事会已经结束。"
+	var bundles = life.data.revival_bundles.values().filter(func(b): return b.get("complete",false)).size()
+	var victories = HabitatPlan.REGIONS.filter(func(region): return life.data.get("unique_rewards",{}).has("mark:"+region)).size()
+	var qualified = [data.service >= 2,bundles >= 2 and victories >= 2,bundles >= 4 and state.debt <= 0]
+	if state.reputation < REPUTATION[rank] or not qualified[rank]:
+		return "需要声望 %d，%s。" % [REPUTATION[rank],REQUIREMENTS[rank]]
 	return life.guard()
 
 func chance() -> float:
 	if data.rank >= 3: return 1.0
-	var excess = float(state.reputation) - REPUTATION[int(data.rank)]
-	return clampf((.35 if bundle_complete("wild") else 0) + 0.55 + excess / 80.0 + (data.service - SERVICE[int(data.rank)]) * 0.018, 0.1, 1.0)
+	return 1.0 if election_error().is_empty() or bundle_complete("wild") else .55
 
 func stand() -> String:
 	var err = election_error()
 	if not err.is_empty(): return err
 	var position = RANKS[int(data.rank) + 1]
-	var won = rng.fraction("civic") < chance()
-	if won: data.rank += 1
-	data.elections.append({"day": state.day, "position": position, "won": won})
-	data.news = "议事会通过了你的任职，现任%s。" % position if won else "本次议事会未通过。可以继续积累声望，下次再报名。"
+	data.rank += 1
+	data.elections.append({"day": state.day, "position": position, "won": true})
+	data.news = "议事会通过任职，现任%s。" % position
 	return ""
 
 func build(id: String) -> String:
@@ -194,7 +310,7 @@ func _matches(item: Dictionary, need: String) -> bool:
 		"sea_fish": return item.kind=="fish" and item.get("water","")=="salt"
 		"boar_fang": return item.kind=="trophy" and item.get("species","")=="boar" and item.get("part","")=="fang"
 		"fine_wheat": return item.kind=="wheat" and item.get("quality","")=="优质"
-		"perfect_part": return item.kind=="trophy" and item.get("quality","")=="完美"
+		"perfect_part": return item.kind=="trophy" and item.get("quality","") in ["完美","绝世"]
 		"fine_jade": return item.kind=="jade" and item.get("cut",false) and item.get("hidden",{}).get("quality",0)>=4
 		"antique": return item.kind in ["antique","antique_relic","treasure"]
 		"star_decor": return item.get("variant","")=="星辉" or (item.kind=="crafted" and item.get("slot","")=="decor")
@@ -226,8 +342,18 @@ func available_for_bundle(need: String) -> int:
 			count+=int(item.get("quantity",1))
 	return count
 
+func has_bundle_supply() -> bool:
+	if not life.is_unlocked("civic"): return false
+	for bundle in LifeCatalog.all("revival_bundles"):
+		var work: Dictionary = life.data.revival_bundles.get(bundle.id,{})
+		if work.get("complete",false): continue
+		var submitted: Dictionary = work.get("submitted",{})
+		for need in bundle.needs:
+			if int(submitted.get(need,0)) < int(bundle.needs[need]) and available_for_bundle(need) > 0: return true
+	return false
+
 func submit_bundle(id: String, need: String, amount: int = 1) -> String:
-	if not life.is_unlocked("civic"): return "第 5 天镇志馆开放复兴图卷。"
+	if not life.is_unlocked("civic"): return life.lock_reason("civic")
 	var info=LifeCatalog.find("revival_bundles",id)
 	if info.is_empty() or not info.needs.has(need) or amount<1: return "收集包要求无效。"
 	var progress=bundle_progress(id)

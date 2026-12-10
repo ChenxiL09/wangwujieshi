@@ -1889,50 +1889,40 @@
     }
   ],
   "houses": [
-    {
-      "id": "ancestral",
-      "name": "万物行 · 祖传铺面阁楼",
-      "price": 0,
-      "area": 24,
-      "pets": 1,
-      "tanks": 1,
-      "decor": 3,
-      "rest": 8,
-      "description": "自有铺面与阁楼小床，永久免租"
-    },
-    {
-      "id": "room",
-      "name": "临街小单间",
-      "price": 56000,
-      "area": 18,
-      "pets": 1,
-      "tanks": 1,
-      "decor": 2,
-      "rest": 5,
-      "description": "18㎡ · 木床与小书桌 · 每周 ¥560"
-    },
-    {
-      "id": "cottage",
-      "name": "庭院小屋",
-      "price": 126000,
-      "area": 48,
-      "pets": 4,
-      "tanks": 4,
-      "decor": 6,
-      "rest": 10,
-      "description": "48㎡ · 花园、宠物角和展示墙 · 每周 ¥1260"
-    },
-    {
-      "id": "manor",
-      "name": "湖畔宅邸",
-      "price": 350000,
-      "area": 120,
-      "pets": 10,
-      "tanks": 10,
-      "decor": 12,
-      "rest": 18,
-      "description": "120㎡ · 独立水族室、宽敞客厅 · 每周 ¥3500"
-    }
+    {"id": "ancestral", "name": "万物行 · 祖传老铺", "tier": 1, "price": 0, "area": 24, "pets": 1, "tanks": 1, "decor": 3, "rest": 8, "description": "前厅展台、后阁木床与角落小缸"},
+    {"id": "cottage", "name": "临川两进宅", "tier": 2, "price": 150000, "materials": {"wood": 30}, "area": 48, "pets": 4, "tanks": 4, "decor": 12, "rest": 12, "description": "前铺、起居茶室、小天井和私家工坊"},
+    {"id": "garden", "name": "临水园林别院", "tier": 3, "price": 480000, "materials": {"glimmer": 10}, "area": 84, "pets": 7, "tanks": 7, "decor": 22, "rest": 16, "description": "双排展厅、水族长廊、战利品墙和灵泉小院"},
+    {"id": "manor", "name": "湖畔万宝庄园", "tier": 4, "price": 1500000, "materials": {"astral": 10}, "area": 120, "pets": 10, "tanks": 10, "decor": 34, "rest": 21, "description": "万宝馆主厅、全景水族隧道、珍兽园和观星露台"}
+  ],
+  "furnishings": [
+    {"id": "skin_rug", "name": "兽皮地毯", "form": "rug", "tier": 2, "wood": 3, "ore": 0, "source": "fur"},
+    {"id": "antler", "name": "牙角壁挂", "form": "crest", "tier": 2, "wood": 2, "ore": 0, "source": "fang"},
+    {"id": "arms_rack", "name": "挂刃兵器架", "form": "rack", "tier": 2, "wood": 4, "ore": 3, "source": ""},
+    {"id": "fireplace", "name": "猎人壁炉", "form": "hearth", "tier": 2, "wood": 5, "ore": 3, "source": ""},
+    {"id": "pine_stool", "name": "松木长凳", "form": "bench", "tier": 2, "wood": 4, "ore": 0, "source": ""},
+    {"id": "horn_lamp", "name": "兽角烛座", "form": "lamp", "tier": 2, "wood": 2, "ore": 0, "source": "fang"},
+    {"id": "ship_wheel", "name": "沉船舵轮壁饰", "form": "crest", "tier": 3, "wood": 4, "ore": 0, "source": "sea"},
+    {"id": "coral_screen", "name": "珊瑚屏风", "form": "screen", "tier": 3, "wood": 4, "ore": 0, "source": "sea"},
+    {"id": "sea_lantern", "name": "潮音玻璃灯", "form": "lamp", "tier": 2, "wood": 2, "ore": 1, "source": "sea"},
+    {"id": "wreck_chest", "name": "海运古木箱", "form": "cabinet", "tier": 2, "wood": 4, "ore": 0, "source": "sea"},
+    {"id": "sand_bench", "name": "白沙坐凳", "form": "bench", "tier": 2, "wood": 4, "ore": 1, "source": ""},
+    {"id": "shell_rug", "name": "螺钿毯", "form": "rug", "tier": 2, "wood": 3, "ore": 0, "source": "sea"},
+    {"id": "curio_cabinet", "name": "博古多宝阁", "form": "cabinet", "tier": 2, "wood": 6, "ore": 2, "source": ""},
+    {"id": "jade_desk", "name": "翡翠鉴宝台", "form": "work", "tier": 2, "wood": 4, "ore": 1, "source": "jade"},
+    {"id": "jade_bonsai", "name": "翡翠盆景", "form": "plant", "tier": 2, "wood": 3, "ore": 0, "source": "jade"},
+    {"id": "stone_lamp", "name": "碎玉宫灯", "form": "lamp", "tier": 2, "wood": 2, "ore": 0, "source": "jade"},
+    {"id": "bamboo_screen", "name": "竹篾屏风", "form": "screen", "tier": 2, "wood": 5, "ore": 1, "source": ""},
+    {"id": "ink_table", "name": "乌木书案", "form": "bench", "tier": 2, "wood": 4, "ore": 3, "source": ""},
+    {"id": "tea_table", "name": "晨露茶案", "form": "tea", "tier": 2, "wood": 4, "ore": 1, "source": "plant"},
+    {"id": "flower_rack", "name": "四时盆栽花架", "form": "plant", "tier": 2, "wood": 4, "ore": 0, "source": "plant"},
+    {"id": "pet_nest", "name": "云绒宠物窝", "form": "nest", "tier": 2, "wood": 3, "ore": 0, "source": "fur"},
+    {"id": "paper_lamp", "name": "暖光纸灯", "form": "lamp", "tier": 2, "wood": 3, "ore": 0, "source": ""},
+    {"id": "flower_carpet", "name": "金露织花毯", "form": "rug", "tier": 2, "wood": 3, "ore": 0, "source": "plant"},
+    {"id": "climbing_tree", "name": "宠物爬架", "form": "nest", "tier": 2, "wood": 5, "ore": 0, "source": ""},
+    {"id": "star_scope", "name": "观星铜镜", "form": "crest", "tier": 4, "wood": 3, "ore": 3, "source": "sea"},
+    {"id": "moon_bed", "name": "拔步月影床", "form": "bed", "tier": 3, "wood": 7, "ore": 2, "source": "fur"},
+    {"id": "snow_screen", "name": "霜铃琉璃屏风", "form": "screen", "tier": 3, "wood": 5, "ore": 1, "source": "plant"},
+    {"id": "sky_orchid", "name": "极光冰莲景", "form": "plant", "tier": 3, "wood": 3, "ore": 2, "source": "plant"}
   ],
   "boats": [
     {
@@ -2855,6 +2845,20 @@
         365
       ]
     }
+  ],
+  "townfolk": [
+    {"id": "farmer", "name": "孟婶", "role": "农庄管事", "sprite": "farmer", "stops": ["beds", "tea", "well"], "likes": ["carrot", "milk", "fish"], "wants": "鲜奶、胡萝卜或鲜鱼", "stories": ["阿禾小时候怕鸡。我画了两只假眼睛贴在鸡笼上，结果鸡先吓得不敢进去。", "那一排牧草是给隔壁留的。去年他们替我接了回生的小羊，我一直记着。", "你的第一车收成，我替你挑过最甜的一筐。下回合作社发车，记得来敲我的窗。"]},
+    {"id": "captain", "name": "阮船长", "role": "港区领航员", "sprite": "captain", "stops": ["dock", "yard", "shore"], "likes": ["sea", "fish", "wine"], "wants": "海鱼或远海奇物", "stories": ["潮水停一下，才轮到人说话。你听，今天绳索碰木桩的声音比往常重。", "我一度把空船当错了灯塔。打那以后，我每天都把礁影和黑帆的位置记下来。", "这本潮簿原想留给徒弟。如今你肯回来报个平安，我就给你抄一页。"]},
+    {"id": "archive", "name": "许书岚", "role": "镇志馆管理员", "sprite": "archive", "stops": ["archive", "notice", "north"], "likes": ["sea", "treasure", "antique_relic"], "wants": "海中遗物或古玩", "stories": ["图卷上有几处留白。我还不知道，旧码头那一页该画哪一种鸟。", "有人把家谱当旧纸丢掉。我把它从雨桶里捞出来，一张张夹在了屋梁上。", "你常带意想不到的东西进门。我已经把展柜最下面那层腾出来了。"]},
+    {"id": "carpenter", "name": "石阿栓", "role": "木匠", "sprite": "carpenter", "stops": ["yard", "workshop", "well"], "likes": ["wood", "ore", "glimmer"], "wants": "原木、铁矿或萤晶矿", "stories": ["别看新木板端端正正，它还会长。留一道缝，下雨才不顶开。", "河岸那截断栏是我小时候削的。真要修它，我想留下一点刀口给自己看。", "昨晚儿子也学会扶刨子了。等你有空，来帮他选一块不扎手的木料。"]},
+    {"id": "herbalist", "name": "叶南音", "role": "江湖药师", "sprite": "herbalist", "stops": ["beds", "clinic", "tea"], "likes": ["frost_bloom", "snowberry", "ingredient"], "wants": "霜铃花、雪蜜莓或珍稀食材", "stories": ["有些伤一开始没感觉。每次出城前，把袖口往上挽一点，回来看看。", "这朵霜铃花难得没压坏。等我把药方试稳，就给你留一道护身符。", "我以前只记病人的脉。现在经过桥头，会想起谁家屋顶漏雨，谁出海还没回。"]},
+    {"id": "elder", "name": "陆老伯", "role": "祠堂志愿者", "sprite": "elder", "stops": ["well", "archive", "tea"], "likes": ["fruit", "fish"], "wants": "野果或鲜鱼", "stories": ["井沿刻着两道线。一道是最高洪水，一道是我孙女够得着的地方。", "有人说临川靠大买卖活着。你听摊主们每晚数的铜钱，那才是一条街的心跳。", "我要是腿脚再好点，就陪你走一次竹影林。到桥头替我听一耳朵水声吧。"]},
+    {"id": "vendor", "name": "苏玛", "role": "周游集市的商客", "sprite": "vendor", "stops": ["shore", "north", "well"], "likes": ["jade", "treasure", "sea"], "wants": "翡翠成品或奇货", "stories": ["沙漠里赶集，先卖水；到了临川，反而先卖纸伞。", "我送给孩子的第一件礼物，是一粒怎么种都不开花的沙豆。她给它画了整面墙的花。", "下次驼队靠镇，我给你留最里面一包种子。这一路我还舍不得打开。"]},
+    {"id": "courier", "name": "白小禾", "role": "临川信使", "sprite": "courier", "stops": ["north", "dock", "shore"], "likes": ["fruit", "crafted"], "wants": "野果或手作摆件", "stories": ["有人写信只落一个门号。我知道那是送到门槛上的，得拿石子压住。", "那封我迟送了三年的信，收信人看完邀我进屋喝了碗汤。它原来根本没过期。", "等我攒齐各地的路牌拓片，想自己刻一套给迷路的人。你帮我认第一张吧。"]},
+    {"id": "clerk", "name": "程文阙", "role": "镇务所干事", "sprite": "clerk", "stops": ["office", "notice", "north"], "likes": ["woodherb", "wheat", "crafted"], "wants": "金露草、小麦或手作物", "stories": ["要把渡桥修好，得先知道谁每天从桥上经过。我数过，二十三个人，外加一条狗。", "公账底下压着一群孩子写的【要灯】。我原想等攒够钱，后来他们先送来一箱旧灯罩。", "这座镇子大半是由报修条写出来的。你接过公账以后，也要把那叠小纸条留着。"]},
+    {"id": "lao_zhou", "name": "老周", "role": "原石铺掌柜", "sprite": "carpenter", "stops": ["jade", "jade", "tea"], "likes": ["jade", "ore", "astral"], "wants": "翡翠、铁矿或星陨矿", "stories": ["别看展柜。先看我的手：裂石伤过的地方，阴天就知道。", "我年轻时切开第一块涨料，买了间漏雨的棚。隔壁每逢下雨就借我一把伞。", "往后每早来一趟，我替你照一块皮壳。先坐下喝口水，把手放稳。"]},
+    {"id": "lin", "name": "林掌柜", "role": "古玩斋掌柜", "sprite": "archive", "stops": ["relic", "relic", "notice"], "likes": ["antique_relic", "sea", "treasure"], "wants": "蒙尘古物或海中遗物", "stories": ["底足一直举到窗边，人眼才不会被亮釉骗过去。给你那盏低火灯。", "我初到临川时买过一罐假瓷。罐里塞着做罐匠给女儿的药方，我后来把罐子留下了。", "后柜还有些来历不明的盲件。我每天挑一件放在最左边，你有空先来刷。"]},
+    {"id": "chef", "name": "春来老板娘", "role": "春来饭店掌勺", "sprite": "farmer", "stops": ["tea", "tea", "shore"], "likes": ["fish", "ingredient", "carrot"], "wants": "鲜鱼、山野食材或胡萝卜", "stories": ["留几碗小份面，给晚归的钓客。大家嘴上不说，同一盏灯亮十年就记住了。", "那年缺粮，是岸上的船夫挨家捎了一篮鱼回来。今晚这锅留一碗给阮船长。", "菜单你也写过几道了。明年厨子们较量，我替你留半张案板。"]}
   ],
   "residents": [
     {

@@ -126,7 +126,7 @@ func plant(plot_index: int, crop: String) -> String:
 		life.spend(3, 8)
 	data.selected_seed = crop
 	plot.merge({"crop": crop, "planted_day": state.day, "progress": 0.0, "days_needed": float(info.days), "mature": false,
-		"fertilized": false, "quality": "普通", "days_mature": 0}, true)
+		"fertilized": false, "quality": "普通", "days_mature": 0, "watered":0}, true)
 	return ""
 
 func fertilize(plot_index: int) -> String:
@@ -186,6 +186,45 @@ func harvest(plot_index: int) -> String:
 	life.record("plants", {"species": "wheat"})
 	return ""
 
+func harvest_row(row: int) -> int:
+	if row < 0 or row > 2: return 0
+	var count = 0
+	for index in range(row*4,mini(row*4+4,int(data.unlocked))):
+		if data.plots[index].mature and harvest(index).is_empty(): count += 1
+	return count
+
+func water_row(row: int) -> int:
+	if row < 0 or row > 2 or not life.guard(3).is_empty(): return 0
+	var count = 0
+	for index in range(row*4,mini(row*4+4,int(data.unlocked))):
+		var plot: Dictionary = data.plots[index]
+		if plot.crop.is_empty() or plot.mature or int(plot.get("watered",0)) == int(state.day): continue
+		plot["watered"] = int(state.day)
+		count += 1
+	if count > 0: life.spend(3,5)
+	return count
+
+func cold_chain() -> String:
+	if not life.is_unlocked("night_market") or not life.data.revival_bundles.get("farm",{}).get("complete",false): return "良田牧歌包竣工后开放冷链车。"
+	var err = life.guard()
+	if not err.is_empty(): return err
+	var night: Dictionary = life.data.night_market
+	if night.settled == state.day or night.slots.size() >= 4: return "春来今晚没有空槽。"
+	var moved = 0
+	for id in ["aurora_lotus","snowberry","frost_bloom","milk","egg","carrot","tomato","taro"]:
+		if night.slots.size() >= 4: break
+		if int(data.outputs.get(id,0)) <= 0: continue
+		var info = crop_info(id)
+		if info.is_empty(): info = LifeCatalog.find("farm_goods",id)
+		if info.is_empty(): continue
+		var item = {"uid":life.uid("cold_chain"),"kind":"ingredient","species":id,"name":info.name,"value":info.get("price",2500),
+			"rarity":3 if int(data.special_crops.get(id,0)) > 0 else 1,"origin":"ranch"}
+		data.outputs[id] -= 1
+		if data.special_crops.has(id): data.special_crops[id] = maxi(0,int(data.special_crops[id])-1)
+		night.slots.append(item)
+		moved += 1
+	return "" if moved > 0 else "谷仓暂无适合今晚的鲜货。"
+
 func _harvest_crop(plot: Dictionary) -> String:
 	var err = life.guard(2)
 	if not err.is_empty(): return err
@@ -231,6 +270,7 @@ func advance_growth(weather: String, event_manager: EventManager) -> void:
 		if weather == "降雨" and plot.soil == "marsh": step = 1.22
 		if "irrigation" in state.civic.projects: step += 0.15
 		if life.data.revival_bundles.get("farm",{}).get("complete",false): step+=.2
+		if int(plot.get("watered",0)) == int(state.day): step+=.24
 		if plot.get("fertilized", false):
 			step += 0.15
 		plot["progress"] += step

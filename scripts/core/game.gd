@@ -23,10 +23,12 @@ var casino: CasinoSystem
 var ranch: RanchSystem
 var civic: CivicSystem
 var voyage: VoyageSystem
+var sea: SeaCombatSystem
 var combat: CombatSystem
 var projectiles: ProjectileSystem
 var bosses: BossSystem
 var showcase: ShowcaseSystem
+var festivals: FestivalSystem
 
 func _init(seed: int = 1, fresh_state: Dictionary = {}) -> void:
 	if fresh_state.is_empty():
@@ -51,18 +53,20 @@ func _wire_services() -> void:
 	farm = FarmSystem.new(state, tx, life)
 	ranch = RanchSystem.new(state, life)
 	voyage = VoyageSystem.new(state, life)
+	sea = SeaCombatSystem.new(voyage,rng)
 	wild = WildernessSystem.new(state, rng, life, farm, voyage)
 	projectiles = ProjectileSystem.new()
 	combat = CombatSystem.new(state, life, wild, rng, projectiles)
 	bosses = BossSystem.new(state, life, rng, projectiles)
 	showcase = ShowcaseSystem.new(state, life, rng)
+	festivals = FestivalSystem.new(state,life)
 	casino = CasinoSystem.new(state, life, rng)
 	synergy = SynergyService.new(state)
 	events = EventManager.new(state, rng)
 	market = MarketRegistry.new(state, rng)
 	jade = JadeSystem.new(state, rng, registry, synergy, tx)
 	futures = FuturesSystem.new(state)
-	antique = AntiqueSystem.new(state, synergy, tx, life)
+	antique = AntiqueSystem.new(state, synergy, tx, life,rng)
 	npc_sys = NPCSystem.new(state, rng)
 	time = TimeManager.new(state, rng, PriceModel.new(), events, jade, farm, futures, npc_sys)
 

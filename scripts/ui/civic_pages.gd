@@ -3,12 +3,16 @@ extends RefCounted
 
 var ui
 var tab = 0
+var archive_tab = 0
 
 func _init(owner) -> void:
 	ui = owner
 
 func render(page: int) -> void:
-	if page == 21: _bundles()
+	if page == 21:
+		ui.life_pages._tabs(["百业复兴","馆藏陈列"],archive_tab,func(i):archive_tab=i)
+		if archive_tab == 0: _bundles()
+		else: _museum()
 	elif page == 17: _board()
 	else: _office()
 
@@ -70,23 +74,48 @@ func _election() -> void:
 	var civic: CivicSystem = ui.game.civic
 	var data = civic.data
 	var rank = int(data.rank)
-	var day = int(ui.game.state.day)
-	var evaluated = data.elections.any(func(result): return result.day == day)
-	var next_day = ceili(day / 30.0) * 30 + (30 if evaluated else 0)
-	ui._section(ui.content, "临川议事会", "calendar")
-	ui._note(ui.content, "book", "  →  ".join(CivicSystem.RANKS),
-		"临川游戏内的镇务晋升制度。每 30 天登记一轮，每次可竞选下一级。")
+	ui._section(ui.content, "临川议事会","calendar","繁荣 %d / 5" % CivicSystem.prosperity(ui.game.state))
 	if rank < 3:
-		var next = CivicSystem.RANKS[rank + 1]
-		var eligible = ui.game.state.reputation >= CivicSystem.REPUTATION[rank] and data.service >= CivicSystem.SERVICE[rank]
-		var support = "满足资格后按声望计算支持率。" if not eligible else "预计支持率 %d%%。" % roundi(civic.chance() * 100)
-		ui._note(ui.content, "calendar", "第 %d 天 · 竞选%s" % [next_day, next],
-			"报名要求：声望 %d，完成委托 %d 件。%s" % [CivicSystem.REPUTATION[rank], CivicSystem.SERVICE[rank], support])
-		ui.life_pages._button(ui.content, "登记竞选 " + next, func():
-			ui._confirm("参加本轮竞选", "本轮只能登记一次。议事会会根据你的声望与完成的委托投票。", "确认参加", func(): _civic_action(civic.stand)),
-			0, civic.election_error())
+		var next = CivicSystem.RANKS[rank+1]
+		ui._note(ui.content,"book","下一级 · "+next,"声望 %d · %s。条件达成当天即可议事。"%[CivicSystem.REPUTATION[rank],CivicSystem.REQUIREMENTS[rank]])
+		ui.life_pages._button(ui.content,"登记竞选 "+next,func():
+			ui._confirm("召集临川议事会","提交任职记录，当天公布结果。","确认参加",func():_civic_action(civic.stand)),0,civic.election_error())
+	if rank >= 2: _edicts()
 	for result in data.elections.duplicate().slice(-6):
-		ui.content.add_child(ui._label("第 %d 天 · %s · %s" % [result.day, result.position, "当选" if result.won else "未通过"], 16, UITheme.MUTED))
+		ui.content.add_child(ui._label("第 %d 天 · %s · %s"%[result.day,result.position,"议事通过" if result.won else "未通过"],16,UITheme.MUTED))
+
+func _edicts() -> void:
+	var civic: CivicSystem = ui.game.civic
+	var data = civic.data
+	var current = CivicSystem.EDICTS.get(data.edict.get("id",""),[])
+	ui._section(ui.content,"临川商令","book","效力至第 %d 天"%data.edict.until if not current.is_empty() and data.edict.until >= ui.game.state.day else "每七天可颁一条")
+	for id in CivicSystem.EDICTS:
+		var key: String = id
+		var decree: Array = CivicSystem.EDICTS[key]
+		var box = ui._column(ui._panel(ui.content), 6)
+		box.add_child(ui._label(decree[0],18,UITheme.GOLD))
+		box.add_child(ui._label(decree[1],15))
+		var delay: int = maxi(0,int(data.edict_day)+7-int(ui.game.state.day)) if data.edict_day > 0 else 0
+		ui.life_pages._button(box,"颁布此令",func():_civic_action(func():return civic.issue_edict(key)),0,"还有 %d 天可再颁令"%delay if delay > 0 else "")
+
+func _museum() -> void:
+	var civic: CivicSystem = ui.game.civic
+	for id in CivicSystem.GALLERIES:
+		var key: String = id
+		var items = civic.gallery(key)
+		var found = items.filter(func(item):return civic.gallery_seen(key,item.id)).size()
+		ui._section(ui.content,CivicSystem.GALLERIES[key],"book","%d/%d 件 · 25%% / 50%% / 100%%"%[found,items.size()])
+		ui.life_pages._button(ui.content,"领取馆藏奖励",func():
+			ui._life_act(func(): return civic.claim_gallery(key),"许书岚递来奖状。馆藏礼已发放。"),0,
+			"当前进度已领奖" if civic.gallery_level(key) <= int(civic.data.museum.get(key,0)) else "")
+		var grid = ui._grid(ui.content,4,200)
+		for item in items:
+			var entry: Dictionary = item.duplicate()
+			entry.species = item.id
+			var seen = civic.gallery_seen(key,item.id)
+			entry.name = item.name if seen else "尚未收录"
+			entry["unknown"] = not seen
+			ui.life_pages._tile(grid,entry,"已收入图卷" if seen else "")
 
 func _projects() -> void:
 	var civic: CivicSystem = ui.game.civic
@@ -104,11 +133,22 @@ func _projects() -> void:
 			ui._confirm("立项建设" + project[0], "从公账支出 %d 建设点。" % project[2], "确认立项", func():
 				_civic_action(func(): return civic.build(id))), 0, error)
 
-func _civic_action(action: Callable) -> void:
+func _civic_action(action: Callable, bundle_id: String = "") -> void:
+	var completed: bool = not bundle_id.is_empty() and ui.game.civic.bundle_complete(bundle_id)
+	var before = CivicSystem.prosperity(ui.game.state)
 	var err: String = action.call()
 	ui._flash(ui.game.civic.data.news if err.is_empty() else err, not err.is_empty())
 	if err.is_empty(): ui.town.celebrate()
 	ui._refresh()
+	if err.is_empty() and not bundle_id.is_empty() and not completed and ui.game.civic.bundle_complete(bundle_id):
+		var bundle = LifeCatalog.find("revival_bundles",bundle_id)
+		var place: String = {"farm":"ranch","voyage":"harbor"}.get(bundle_id,"market")
+		if place != ui.town.region: ui._travel(place)
+		else: ui._return_town()
+		ui._reveal_landmark(WorldArt.LANDMARKS[bundle_id],bundle.name+" · 竣工",bundle.reward)
+	elif err.is_empty() and CivicSystem.prosperity(ui.game.state) > before:
+		ui._return_town()
+		ui._reveal_landmark(DistrictPlan.BELLS.get(ui.town.region,ui.town.player),"临川繁荣  %d / 5" % CivicSystem.prosperity(ui.game.state),"新商客已上岸，街巷渐见人烟。")
 
 func _bundles() -> void:
 	var civic=ui.game.civic
@@ -126,4 +166,4 @@ func _bundles() -> void:
 			box.add_child(ui._label("%s · %d/%d · 持有 %d"%[CivicSystem.NEED_NAMES[key],submitted,goal,available],16))
 			if submitted<goal:
 				var amount=mini(goal-submitted,available)
-				ui.life_pages._button(box,"提交"+CivicSystem.NEED_NAMES[key],func():_civic_action(func():return civic.submit_bundle(id,need,amount)),0,"物资不足" if amount<=0 else "")
+				ui.life_pages._button(box,"提交"+CivicSystem.NEED_NAMES[key],func():_civic_action(func():return civic.submit_bundle(id,need,amount),id),0,"物资不足" if amount<=0 else "")
