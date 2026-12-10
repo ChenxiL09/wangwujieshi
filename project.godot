@@ -1,0 +1,28 @@
+; Godot 4.5.1 — native desktop vertical slice.
+config_version=5
+
+[application]
+config/name="万物皆市 · 临川生活"
+config/version="0.4.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Wanwujieshi"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/size/min_width=960
+window/size/min_height=640
+window/stretch/mode="disabled"
+window/size/resizable=true
+window/dpi/allow_hidpi=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.055, 0.114, 0.11, 1)
+

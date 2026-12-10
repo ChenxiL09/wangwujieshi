@@ -1,0 +1,3397 @@
+{
+  "animals": [
+    {
+      "id": "cat",
+      "name": "苔绒猫",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "b0bc83",
+      "shape": "cat",
+      "price": 9500,
+      "atlas": "animals-wild",
+      "art_box": [
+        27,
+        31,
+        320,
+        282
+      ],
+      "habitat": "wild",
+      "build": 0.83
+    },
+    {
+      "id": "dog",
+      "name": "云团犬",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "eee1c1",
+      "shape": "dog",
+      "price": 9500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        46,
+        72,
+        274,
+        258
+      ],
+      "habitat": "meadow",
+      "build": 0.84
+    },
+    {
+      "id": "rabbit",
+      "name": "蒲公英兔",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "e8d5ad",
+      "shape": "rabbit",
+      "price": 9500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        398,
+        71,
+        291,
+        259
+      ],
+      "habitat": "meadow",
+      "build": 0.72
+    },
+    {
+      "id": "fox",
+      "name": "灯笼狐",
+      "rarity": 2,
+      "danger": 2,
+      "part": "fur",
+      "color": "df9b59",
+      "shape": "fox",
+      "price": 24500,
+      "atlas": "animals-wild",
+      "art_box": [
+        393,
+        25,
+        311,
+        294
+      ],
+      "habitat": "wild",
+      "build": 0.9
+    },
+    {
+      "id": "deer",
+      "name": "花角鹿",
+      "rarity": 2,
+      "danger": 2,
+      "part": "fang",
+      "color": "c7a878",
+      "shape": "deer",
+      "price": 24500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        791,
+        12,
+        223,
+        324
+      ],
+      "habitat": "meadow",
+      "build": 0.95
+    },
+    {
+      "id": "boar",
+      "name": "栗壳猪",
+      "rarity": 1,
+      "danger": 2,
+      "part": "fang",
+      "color": "a98e72",
+      "shape": "boar",
+      "price": 9500,
+      "atlas": "animals-wild",
+      "art_box": [
+        749,
+        59,
+        308,
+        242
+      ],
+      "habitat": "wild",
+      "aggressive": true,
+      "build": 1.04
+    },
+    {
+      "id": "tiger",
+      "name": "烬纹虎",
+      "rarity": 3,
+      "danger": 3,
+      "part": "fur",
+      "color": "e3a657",
+      "shape": "cat",
+      "price": 49500,
+      "atlas": "animals-wild",
+      "art_box": [
+        11,
+        750,
+        345,
+        302
+      ],
+      "habitat": "wild",
+      "aggressive": true,
+      "build": 1.13
+    },
+    {
+      "id": "panda",
+      "name": "月团熊猫",
+      "rarity": 3,
+      "danger": 2,
+      "part": "fur",
+      "color": "ebe6d6",
+      "shape": "panda",
+      "price": 49500,
+      "atlas": "animals-wild",
+      "art_box": [
+        1110,
+        39,
+        309,
+        272
+      ],
+      "habitat": "wild",
+      "build": 1.08
+    },
+    {
+      "id": "trex",
+      "name": "泡泡霸王龙",
+      "rarity": 4,
+      "danger": 4,
+      "part": "fang",
+      "color": "8ebca0",
+      "shape": "dino",
+      "price": 84500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        393,
+        421,
+        299,
+        265
+      ],
+      "habitat": "meadow",
+      "aggressive": true,
+      "build": 1.18
+    },
+    {
+      "id": "triceratops",
+      "name": "薄荷三角龙",
+      "rarity": 3,
+      "danger": 3,
+      "part": "fang",
+      "color": "87b6ad",
+      "shape": "dino",
+      "price": 49500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        737,
+        405,
+        338,
+        279
+      ],
+      "habitat": "meadow",
+      "aggressive": true,
+      "build": 1.1
+    },
+    {
+      "id": "snail",
+      "name": "星壳蜗牛",
+      "rarity": 2,
+      "danger": 1,
+      "part": "fang",
+      "color": "b1a0c7",
+      "shape": "snail",
+      "price": 24500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        386,
+        792,
+        306,
+        230
+      ],
+      "habitat": "meadow",
+      "build": 0.59
+    },
+    {
+      "id": "owl",
+      "name": "邮差鸮",
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "a19176",
+      "shape": "bird",
+      "price": 24500,
+      "atlas": "animals-wild",
+      "art_box": [
+        412,
+        404,
+        272,
+        275
+      ],
+      "habitat": "wild",
+      "build": 0.75
+    },
+    {
+      "id": "sheep",
+      "name": "棉糖羊",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "edc6cf",
+      "shape": "sheep",
+      "price": 9500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        1114,
+        78,
+        293,
+        258
+      ],
+      "habitat": "meadow",
+      "build": 0.92
+    },
+    {
+      "id": "capybara",
+      "name": "茶泡水豚",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "bda27d",
+      "shape": "boar",
+      "price": 9500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        30,
+        432,
+        302,
+        250
+      ],
+      "habitat": "meadow",
+      "build": 0.84
+    },
+    {
+      "id": "dragon",
+      "name": "玻璃小龙",
+      "rarity": 4,
+      "danger": 4,
+      "part": "fang",
+      "color": "88d3c4",
+      "shape": "dino",
+      "price": 84500,
+      "atlas": "animals-snow",
+      "art_box": [
+        736,
+        20,
+        335,
+        308
+      ],
+      "habitat": "snow",
+      "aggressive": true,
+      "build": 1.06
+    },
+    {
+      "id": "griffin",
+      "name": "面包狮鹫",
+      "rarity": 3,
+      "danger": 3,
+      "part": "fur",
+      "color": "c4a363",
+      "shape": "bird",
+      "price": 49500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        1114,
+        396,
+        315,
+        298
+      ],
+      "habitat": "meadow",
+      "aggressive": true,
+      "build": 1.08
+    },
+    {
+      "id": "mushroom",
+      "name": "蘑菇鹿",
+      "rarity": 3,
+      "danger": 2,
+      "part": "fang",
+      "color": "d38c7e",
+      "shape": "deer",
+      "price": 49500,
+      "atlas": "animals-wild",
+      "art_box": [
+        69,
+        370,
+        219,
+        343
+      ],
+      "habitat": "wild",
+      "build": 0.96
+    },
+    {
+      "id": "ferret",
+      "name": "银河貂",
+      "rarity": 3,
+      "danger": 2,
+      "part": "fur",
+      "color": "a6a7cb",
+      "shape": "fox",
+      "price": 49500,
+      "atlas": "animals-snow",
+      "art_box": [
+        377,
+        69,
+        335,
+        250
+      ],
+      "habitat": "snow",
+      "build": 0.76
+    },
+    {
+      "id": "frog",
+      "name": "皇冠蛙",
+      "rarity": 2,
+      "danger": 1,
+      "part": "fang",
+      "color": "afc276",
+      "shape": "frog",
+      "price": 24500,
+      "atlas": "animals-wild",
+      "art_box": [
+        755,
+        434,
+        298,
+        225
+      ],
+      "habitat": "wild",
+      "build": 0.62
+    },
+    {
+      "id": "penguin",
+      "name": "围巾企鹅",
+      "rarity": 2,
+      "danger": 2,
+      "part": "fur",
+      "color": "91aeb4",
+      "shape": "bird",
+      "price": 24500,
+      "atlas": "animals-snow",
+      "art_box": [
+        55,
+        62,
+        275,
+        266
+      ],
+      "habitat": "snow",
+      "build": 0.77
+    },
+    {
+      "id": "axolotl",
+      "name": "珊瑚六角龙",
+      "rarity": 3,
+      "danger": 2,
+      "part": "fang",
+      "color": "e5b6bd",
+      "shape": "frog",
+      "price": 49500,
+      "atlas": "animals-snow",
+      "art_box": [
+        1098,
+        99,
+        338,
+        206
+      ],
+      "habitat": "snow",
+      "build": 0.67
+    },
+    {
+      "id": "moth",
+      "name": "灯芯蛾",
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "d9cba0",
+      "shape": "bird",
+      "price": 24500,
+      "atlas": "animals-wild",
+      "art_box": [
+        1090,
+        419,
+        346,
+        235
+      ],
+      "habitat": "wild",
+      "build": 0.67
+    },
+    {
+      "id": "crab",
+      "name": "茶壶蟹",
+      "rarity": 2,
+      "danger": 2,
+      "part": "fang",
+      "color": "c49467",
+      "shape": "crab",
+      "price": 24500,
+      "atlas": "animals-wild",
+      "art_box": [
+        384,
+        764,
+        314,
+        271
+      ],
+      "habitat": "wild",
+      "build": 0.63
+    },
+    {
+      "id": "unicorn",
+      "name": "枕梦独角兽",
+      "rarity": 4,
+      "danger": 3,
+      "part": "fur",
+      "color": "d8c6e5",
+      "shape": "deer",
+      "price": 84500,
+      "atlas": "animals-meadow",
+      "art_box": [
+        36,
+        750,
+        310,
+        301
+      ],
+      "habitat": "meadow",
+      "build": 1.09
+    },
+    {
+      "id": "snow_leopard",
+      "name": "霜纹雪豹",
+      "rarity": 3,
+      "danger": 4,
+      "part": "fur",
+      "color": "d8d7db",
+      "shape": "snow_leopard",
+      "price": 62500,
+      "atlas": "animals-snow",
+      "art_box": [
+        10,
+        400,
+        345,
+        285
+      ],
+      "habitat": "snow",
+      "aggressive": true,
+      "build": 1.1
+    },
+    {
+      "id": "snow_wolf",
+      "name": "灰月狼",
+      "rarity": 2,
+      "danger": 3,
+      "part": "fur",
+      "color": "abaec7",
+      "shape": "snow_wolf",
+      "price": 29800,
+      "atlas": "animals-snow",
+      "art_box": [
+        387,
+        384,
+        321,
+        305
+      ],
+      "habitat": "snow",
+      "aggressive": true,
+      "build": 1.03
+    },
+    {
+      "id": "ibex",
+      "name": "卷角岩羊",
+      "rarity": 2,
+      "danger": 2,
+      "part": "fang",
+      "color": "beaa8e",
+      "shape": "ibex",
+      "price": 27000,
+      "atlas": "animals-snow",
+      "art_box": [
+        755,
+        374,
+        284,
+        323
+      ],
+      "habitat": "snow",
+      "build": 1.12
+    },
+    {
+      "id": "snow_hare",
+      "name": "雪絮兔",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "eceded",
+      "shape": "snow_hare",
+      "price": 11000,
+      "atlas": "animals-snow",
+      "art_box": [
+        1109,
+        399,
+        301,
+        282
+      ],
+      "habitat": "snow",
+      "build": 0.68
+    },
+    {
+      "id": "yak",
+      "name": "雪鬃牦牛",
+      "rarity": 2,
+      "danger": 3,
+      "part": "fur",
+      "color": "b88f73",
+      "shape": "yak",
+      "price": 29000,
+      "atlas": "animals-snow",
+      "art_box": [
+        12,
+        757,
+        340,
+        300
+      ],
+      "habitat": "snow",
+      "aggressive": true,
+      "build": 1.17
+    },
+    {
+      "id": "marmot",
+      "name": "松果旱獭",
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "d4b381",
+      "shape": "marmot",
+      "price": 10400,
+      "atlas": "animals-snow",
+      "art_box": [
+        415,
+        782,
+        263,
+        259
+      ],
+      "habitat": "snow",
+      "build": 0.68
+    },
+    {
+      "id": "jerboa",
+      "name": "赤环跳鼠",
+      "habitat": "gobi",
+      "rarity": 1,
+      "danger": 1,
+      "build": 0.61,
+      "aggressive": false,
+      "shape": "jerboa",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 9500,
+      "atlas": "wild-extra",
+      "art_box": [
+        20,
+        8,
+        295,
+        301
+      ]
+    },
+    {
+      "id": "gecko",
+      "name": "铜纹壁虎",
+      "habitat": "gobi",
+      "rarity": 1,
+      "danger": 1,
+      "build": 0.62,
+      "aggressive": false,
+      "shape": "gecko",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 9500,
+      "atlas": "wild-extra",
+      "art_box": [
+        325,
+        101,
+        303,
+        193
+      ]
+    },
+    {
+      "id": "falcon",
+      "name": "砂羽猎隼",
+      "habitat": "gobi",
+      "rarity": 3,
+      "danger": 2,
+      "build": 0.9,
+      "aggressive": false,
+      "shape": "falcon",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 49500,
+      "atlas": "wild-extra",
+      "art_box": [
+        659,
+        15,
+        271,
+        294
+      ]
+    },
+    {
+      "id": "badger",
+      "name": "石背獾",
+      "habitat": "gobi",
+      "rarity": 2,
+      "danger": 3,
+      "build": 0.9,
+      "aggressive": true,
+      "shape": "badger",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 24500,
+      "atlas": "wild-extra",
+      "art_box": [
+        950,
+        55,
+        308,
+        244
+      ]
+    },
+    {
+      "id": "fennec",
+      "name": "梳耳沙狐",
+      "habitat": "desert",
+      "rarity": 1,
+      "danger": 1,
+      "build": 0.84,
+      "aggressive": false,
+      "shape": "fennec",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 9500,
+      "atlas": "wild-extra",
+      "art_box": [
+        11,
+        315,
+        299,
+        309
+      ]
+    },
+    {
+      "id": "scorpion",
+      "name": "蓝铜蝎",
+      "habitat": "desert",
+      "rarity": 2,
+      "danger": 3,
+      "build": 0.73,
+      "aggressive": true,
+      "shape": "scorpion",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 24500,
+      "atlas": "wild-extra",
+      "art_box": [
+        320,
+        326,
+        303,
+        268
+      ]
+    },
+    {
+      "id": "tortoise",
+      "name": "砂岩陆龟",
+      "habitat": "desert",
+      "rarity": 1,
+      "danger": 1,
+      "build": 0.75,
+      "aggressive": false,
+      "shape": "tortoise",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 9500,
+      "atlas": "wild-extra",
+      "art_box": [
+        637,
+        368,
+        302,
+        222
+      ]
+    },
+    {
+      "id": "sandcat",
+      "name": "日斑沙猫",
+      "habitat": "desert",
+      "rarity": 2,
+      "danger": 2,
+      "build": 0.79,
+      "aggressive": false,
+      "shape": "sandcat",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 24500,
+      "atlas": "wild-extra",
+      "art_box": [
+        955,
+        338,
+        304,
+        250
+      ]
+    },
+    {
+      "id": "crane",
+      "name": "霞顶鹤",
+      "habitat": "wetland",
+      "rarity": 3,
+      "danger": 2,
+      "build": 1.08,
+      "aggressive": false,
+      "shape": "crane",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 49500,
+      "atlas": "wild-extra",
+      "art_box": [
+        7,
+        624,
+        301,
+        311
+      ]
+    },
+    {
+      "id": "otter",
+      "name": "翡翠水獭",
+      "habitat": "wetland",
+      "rarity": 1,
+      "danger": 1,
+      "build": 0.82,
+      "aggressive": false,
+      "shape": "otter",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 9500,
+      "atlas": "wild-extra",
+      "art_box": [
+        328,
+        646,
+        294,
+        247
+      ]
+    },
+    {
+      "id": "mudskipper",
+      "name": "河泥跳鱼",
+      "habitat": "wetland",
+      "rarity": 1,
+      "danger": 1,
+      "build": 0.65,
+      "aggressive": false,
+      "shape": "mudskipper",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 9500,
+      "atlas": "wild-extra",
+      "art_box": [
+        639,
+        684,
+        304,
+        190
+      ]
+    },
+    {
+      "id": "monitor",
+      "name": "芦纹巨蜥",
+      "habitat": "wetland",
+      "rarity": 2,
+      "danger": 3,
+      "build": 0.94,
+      "aggressive": true,
+      "shape": "monitor",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 24500,
+      "atlas": "wild-extra",
+      "art_box": [
+        951,
+        641,
+        307,
+        261
+      ]
+    },
+    {
+      "id": "dragonfly",
+      "name": "金翼蜻蜓",
+      "habitat": "wetland",
+      "rarity": 2,
+      "danger": 1,
+      "build": 0.64,
+      "aggressive": false,
+      "shape": "dragonfly",
+      "part": "fur",
+      "color": "b5a797",
+      "price": 24500,
+      "atlas": "wild-extra",
+      "art_box": [
+        4,
+        935,
+        310,
+        277
+      ]
+    },
+    {
+      "id": "beetle",
+      "name": "晶背锹甲",
+      "habitat": "gobi",
+      "rarity": 4,
+      "danger": 2,
+      "build": 0.73,
+      "aggressive": false,
+      "shape": "beetle",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 84500,
+      "atlas": "wild-extra",
+      "art_box": [
+        320,
+        945,
+        306,
+        259
+      ]
+    },
+    {
+      "id": "toad",
+      "name": "芦王蟾",
+      "habitat": "wetland",
+      "rarity": 3,
+      "danger": 2,
+      "build": 0.75,
+      "aggressive": false,
+      "shape": "toad",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 49500,
+      "atlas": "wild-extra",
+      "art_box": [
+        634,
+        961,
+        303,
+        233
+      ]
+    },
+    {
+      "id": "viper",
+      "name": "紫纹角蛇",
+      "habitat": "desert",
+      "rarity": 3,
+      "danger": 3,
+      "build": 0.8,
+      "aggressive": true,
+      "shape": "viper",
+      "part": "fang",
+      "color": "b5a797",
+      "price": 49500,
+      "atlas": "wild-extra",
+      "art_box": [
+        952,
+        937,
+        307,
+        287
+      ]
+    },
+    {
+      "id": "cow",
+      "name": "花斑奶牛",
+      "habitat": "meadow",
+      "level": 1,
+      "feed": 2,
+      "produce": "milk",
+      "female_only": true,
+      "build": 1.12,
+      "shape": "cow",
+      "price": 51000,
+      "maturity": 2,
+      "gestation": 2,
+      "atlas": "livestock",
+      "art_box": [
+        15,
+        10,
+        410,
+        422
+      ],
+      "livestock": true,
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "farm_sheep",
+      "name": "团绒绵羊",
+      "habitat": "snow",
+      "level": 1,
+      "feed": 1,
+      "produce": "wool",
+      "female_only": false,
+      "build": 0.97,
+      "shape": "farm_sheep",
+      "price": 45500,
+      "maturity": 2,
+      "gestation": 2,
+      "atlas": "livestock",
+      "art_box": [
+        469,
+        34,
+        386,
+        384
+      ],
+      "livestock": true,
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "hen",
+      "name": "芦花鸡",
+      "habitat": "meadow",
+      "level": 1,
+      "feed": 1,
+      "produce": "egg",
+      "female_only": true,
+      "build": 0.7,
+      "shape": "hen",
+      "price": 45500,
+      "maturity": 2,
+      "gestation": 2,
+      "atlas": "livestock",
+      "art_box": [
+        944,
+        19,
+        348,
+        410
+      ],
+      "livestock": true,
+      "rarity": 1,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "alpaca",
+      "name": "银绒羊驼",
+      "habitat": "snow",
+      "level": 2,
+      "feed": 2,
+      "produce": "wool",
+      "female_only": false,
+      "build": 1.14,
+      "shape": "alpaca",
+      "price": 65000,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        1408,
+        6,
+        326,
+        428
+      ],
+      "livestock": true,
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "duck",
+      "name": "青颈鸭",
+      "habitat": "wetland",
+      "level": 2,
+      "feed": 1,
+      "produce": "duckegg",
+      "female_only": true,
+      "build": 0.75,
+      "shape": "duck",
+      "price": 59500,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        34,
+        469,
+        378,
+        409
+      ],
+      "livestock": true,
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "camel",
+      "name": "沙铃驼",
+      "habitat": "desert",
+      "level": 3,
+      "feed": 3,
+      "produce": "camelmilk",
+      "female_only": true,
+      "build": 1.22,
+      "shape": "camel",
+      "price": 84500,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        462,
+        449,
+        411,
+        435
+      ],
+      "livestock": true,
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "goat",
+      "name": "岩地山羊",
+      "habitat": "gobi",
+      "level": 2,
+      "feed": 2,
+      "produce": "goatmilk",
+      "female_only": true,
+      "build": 1.03,
+      "shape": "goat",
+      "price": 65000,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        905,
+        450,
+        393,
+        429
+      ],
+      "livestock": true,
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    },
+    {
+      "id": "pig",
+      "name": "圆鼻香猪",
+      "habitat": "wild",
+      "level": 2,
+      "feed": 2,
+      "produce": "truffle",
+      "female_only": false,
+      "build": 0.95,
+      "shape": "pig",
+      "price": 65000,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        1352,
+        499,
+        383,
+        365
+      ],
+      "livestock": true,
+      "rarity": 2,
+      "danger": 1,
+      "part": "fur",
+      "color": "c3a375"
+    }
+  ],
+  "fish": [
+    {
+      "id": "carp",
+      "name": "锦鳞鲤",
+      "water": "fresh",
+      "rarity": 1,
+      "depth": 0,
+      "length": 28,
+      "color": "db9e67",
+      "shape": "fish",
+      "price": 4000,
+      "atlas": "fish-fresh",
+      "art_box": [
+        25,
+        83,
+        323,
+        219
+      ],
+      "habitats": [
+        "wild",
+        "meadow",
+        "wetland"
+      ]
+    },
+    {
+      "id": "perch",
+      "name": "青背鲈",
+      "water": "fresh",
+      "rarity": 1,
+      "depth": 0,
+      "length": 25,
+      "color": "8aaf90",
+      "shape": "fish",
+      "price": 4000,
+      "atlas": "fish-fresh",
+      "art_box": [
+        384,
+        73,
+        327,
+        232
+      ],
+      "habitats": [
+        "meadow",
+        "snow",
+        "desert"
+      ]
+    },
+    {
+      "id": "catfish",
+      "name": "长须鲶",
+      "water": "fresh",
+      "rarity": 1,
+      "depth": 0,
+      "length": 45,
+      "color": "8296a1",
+      "shape": "fish",
+      "price": 4000,
+      "atlas": "fish-fresh",
+      "art_box": [
+        733,
+        98,
+        342,
+        204
+      ],
+      "habitats": [
+        "wild",
+        "wetland"
+      ]
+    },
+    {
+      "id": "goldfish",
+      "name": "绸尾金鱼",
+      "water": "fresh",
+      "rarity": 2,
+      "depth": 0,
+      "length": 15,
+      "color": "edb362",
+      "shape": "fish",
+      "price": 10600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        1110,
+        54,
+        319,
+        276
+      ],
+      "habitats": [
+        "wild",
+        "meadow",
+        "desert"
+      ]
+    },
+    {
+      "id": "rainbow",
+      "name": "彩虹鳟",
+      "water": "fresh",
+      "rarity": 2,
+      "depth": 0,
+      "length": 32,
+      "color": "9dc7c8",
+      "shape": "fish",
+      "price": 10600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        14,
+        455,
+        338,
+        163
+      ],
+      "habitats": [
+        "meadow",
+        "snow"
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "玻璃灯鱼",
+      "water": "fresh",
+      "rarity": 3,
+      "depth": 0,
+      "length": 9,
+      "color": "a9ddd1",
+      "shape": "fish",
+      "price": 21600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        391,
+        432,
+        303,
+        228
+      ],
+      "habitats": [
+        "wild",
+        "snow",
+        "wetland"
+      ]
+    },
+    {
+      "id": "lotus",
+      "name": "莲裙斗鱼",
+      "water": "fresh",
+      "rarity": 3,
+      "depth": 0,
+      "length": 13,
+      "color": "d9b3ce",
+      "shape": "fish",
+      "price": 21600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        744,
+        402,
+        323,
+        288
+      ],
+      "habitats": [
+        "wild",
+        "meadow",
+        "wetland"
+      ]
+    },
+    {
+      "id": "moon",
+      "name": "月牙银鱼",
+      "water": "fresh",
+      "rarity": 2,
+      "depth": 0,
+      "length": 18,
+      "color": "d4d9cf",
+      "shape": "fish",
+      "price": 10600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        1107,
+        436,
+        317,
+        209
+      ],
+      "habitats": [
+        "meadow",
+        "snow",
+        "desert"
+      ]
+    },
+    {
+      "id": "dragonfish",
+      "name": "小龙鳍",
+      "water": "fresh",
+      "rarity": 4,
+      "depth": 0,
+      "length": 40,
+      "color": "a5b9d2",
+      "shape": "fish",
+      "price": 37000,
+      "atlas": "fish-fresh",
+      "art_box": [
+        13,
+        813,
+        343,
+        164
+      ],
+      "habitats": [
+        "snow"
+      ]
+    },
+    {
+      "id": "puffer_river",
+      "name": "团子河豚",
+      "water": "fresh",
+      "rarity": 2,
+      "depth": 0,
+      "length": 19,
+      "color": "c1c194",
+      "shape": "fish",
+      "price": 10600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        399,
+        806,
+        290,
+        186
+      ],
+      "habitats": [
+        "wild",
+        "meadow",
+        "wetland",
+        "desert"
+      ]
+    },
+    {
+      "id": "koi_star",
+      "name": "星图锦鲤",
+      "water": "fresh",
+      "rarity": 4,
+      "depth": 0,
+      "length": 36,
+      "color": "cbabd6",
+      "shape": "fish",
+      "price": 37000,
+      "atlas": "fish-fresh",
+      "art_box": [
+        732,
+        762,
+        343,
+        269
+      ],
+      "habitats": [
+        "wild",
+        "meadow",
+        "wetland"
+      ]
+    },
+    {
+      "id": "pearl",
+      "name": "珍珠泥鳅",
+      "water": "fresh",
+      "rarity": 3,
+      "depth": 0,
+      "length": 21,
+      "color": "cfbea4",
+      "shape": "fish",
+      "price": 21600,
+      "atlas": "fish-fresh",
+      "art_box": [
+        1095,
+        769,
+        340,
+        238
+      ],
+      "habitats": [
+        "snow",
+        "desert"
+      ]
+    },
+    {
+      "id": "sardine",
+      "name": "银蓝沙丁鱼",
+      "water": "salt",
+      "rarity": 1,
+      "depth": 0,
+      "length": 18,
+      "color": "9abfca",
+      "shape": "fish",
+      "price": 4000,
+      "atlas": "fish-salt",
+      "art_box": [
+        24,
+        105,
+        270,
+        119
+      ]
+    },
+    {
+      "id": "clown",
+      "name": "橘纹小丑鱼",
+      "water": "salt",
+      "rarity": 1,
+      "depth": 0,
+      "length": 12,
+      "color": "e5a66e",
+      "shape": "fish",
+      "price": 4000,
+      "atlas": "fish-salt",
+      "art_box": [
+        340,
+        76,
+        263,
+        183
+      ]
+    },
+    {
+      "id": "tang",
+      "name": "宝蓝吊",
+      "water": "salt",
+      "rarity": 2,
+      "depth": 0,
+      "length": 26,
+      "color": "8da8d0",
+      "shape": "fish",
+      "price": 10600,
+      "atlas": "fish-salt",
+      "art_box": [
+        655,
+        76,
+        261,
+        177
+      ]
+    },
+    {
+      "id": "sea_puffer",
+      "name": "刺球河豚",
+      "water": "salt",
+      "rarity": 2,
+      "depth": 0,
+      "length": 24,
+      "color": "d3c18a",
+      "shape": "fish",
+      "price": 10600,
+      "atlas": "fish-salt",
+      "art_box": [
+        970,
+        67,
+        258,
+        198
+      ]
+    },
+    {
+      "id": "angel",
+      "name": "晚霞神仙鱼",
+      "water": "salt",
+      "rarity": 2,
+      "depth": 1,
+      "length": 30,
+      "color": "d9a3b8",
+      "shape": "fish",
+      "price": 14100,
+      "atlas": "fish-salt",
+      "art_box": [
+        37,
+        337,
+        232,
+        264
+      ]
+    },
+    {
+      "id": "ray",
+      "name": "丝绒鳐",
+      "water": "salt",
+      "rarity": 3,
+      "depth": 1,
+      "length": 70,
+      "color": "a3afca",
+      "shape": "fish",
+      "price": 25100,
+      "atlas": "fish-salt",
+      "art_box": [
+        327,
+        353,
+        289,
+        247
+      ]
+    },
+    {
+      "id": "seahorse",
+      "name": "龙角海马",
+      "water": "salt",
+      "rarity": 3,
+      "depth": 1,
+      "length": 16,
+      "color": "d4ba80",
+      "shape": "fish",
+      "price": 25100,
+      "atlas": "fish-salt",
+      "art_box": [
+        703,
+        330,
+        154,
+        272
+      ]
+    },
+    {
+      "id": "jelly",
+      "name": "星灯水母",
+      "water": "salt",
+      "rarity": 3,
+      "depth": 1,
+      "length": 32,
+      "color": "c2b9e2",
+      "shape": "fish",
+      "price": 25100,
+      "atlas": "fish-salt",
+      "art_box": [
+        993,
+        338,
+        221,
+        261
+      ]
+    },
+    {
+      "id": "nautilus",
+      "name": "螺旋鹦鹉螺",
+      "water": "salt",
+      "rarity": 3,
+      "depth": 1,
+      "length": 22,
+      "color": "e0c09e",
+      "shape": "fish",
+      "price": 25100,
+      "atlas": "fish-salt",
+      "art_box": [
+        20,
+        672,
+        274,
+        230
+      ]
+    },
+    {
+      "id": "tuna",
+      "name": "蓝旗金枪鱼",
+      "water": "salt",
+      "rarity": 2,
+      "depth": 2,
+      "length": 110,
+      "color": "83a7b6",
+      "shape": "fish",
+      "price": 17600,
+      "atlas": "fish-salt",
+      "art_box": [
+        322,
+        696,
+        296,
+        175
+      ]
+    },
+    {
+      "id": "oarfish",
+      "name": "绯带皇鱼",
+      "water": "salt",
+      "rarity": 4,
+      "depth": 2,
+      "length": 160,
+      "color": "d1a6ae",
+      "shape": "fish",
+      "price": 44000,
+      "atlas": "fish-salt",
+      "art_box": [
+        646,
+        644,
+        280,
+        268
+      ]
+    },
+    {
+      "id": "abyss",
+      "name": "深渊灯笼鱼",
+      "water": "salt",
+      "rarity": 4,
+      "depth": 2,
+      "length": 48,
+      "color": "a5b8d8",
+      "shape": "fish",
+      "price": 44000,
+      "atlas": "fish-salt",
+      "art_box": [
+        961,
+        666,
+        280,
+        228
+      ]
+    },
+    {
+      "id": "leviathan",
+      "name": "迷你利维坦",
+      "water": "salt",
+      "rarity": 4,
+      "depth": 2,
+      "length": 80,
+      "color": "8ac4bc",
+      "shape": "fish",
+      "price": 44000,
+      "atlas": "fish-salt",
+      "art_box": [
+        25,
+        960,
+        268,
+        265
+      ]
+    },
+    {
+      "id": "comet",
+      "name": "彗星飞鱼",
+      "water": "salt",
+      "rarity": 4,
+      "depth": 2,
+      "length": 35,
+      "color": "c6bdde",
+      "shape": "fish",
+      "price": 44000,
+      "atlas": "fish-salt",
+      "art_box": [
+        330,
+        960,
+        279,
+        248
+      ]
+    },
+    {
+      "id": "squid",
+      "name": "赤绸乌贼",
+      "rarity": 3,
+      "depth": 1,
+      "length": 66,
+      "color": "cb8276",
+      "shape": "fish",
+      "water": "salt",
+      "price": 25100,
+      "atlas": "fish-salt",
+      "art_box": [
+        641,
+        970,
+        277,
+        248
+      ]
+    },
+    {
+      "id": "pearl_clam",
+      "name": "星贝砗磲",
+      "rarity": 4,
+      "depth": 2,
+      "length": 44,
+      "color": "9ac2c9",
+      "shape": "fish",
+      "water": "salt",
+      "price": 44000,
+      "atlas": "fish-salt",
+      "art_box": [
+        951,
+        988,
+        289,
+        208
+      ]
+    }
+  ],
+  "treasures": [
+    {
+      "id": "compass",
+      "name": "潮汐罗盘",
+      "effect": "find",
+      "bonus": 0.06,
+      "price": 90000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "铜针会在涨潮时缓缓转向，据说曾带渔人走出大雾。",
+      "atlas": "antiques",
+      "art_box": [
+        44,
+        19,
+        282,
+        316
+      ]
+    },
+    {
+      "id": "lens",
+      "name": "矿脉透镜",
+      "effect": "ore",
+      "bonus": 0.08,
+      "price": 85000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "青玉窗片里藏着一层绿光，矿工用它分辨石缝里的细纹。",
+      "atlas": "antiques",
+      "art_box": [
+        398,
+        40,
+        288,
+        297
+      ]
+    },
+    {
+      "id": "bell",
+      "name": "听风铃",
+      "effect": "capture",
+      "bonus": 0.06,
+      "price": 75000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "铃舌轻得只在起风时响，檐下的小兽会竖起耳朵。",
+      "atlas": "antiques",
+      "art_box": [
+        823,
+        11,
+        164,
+        348
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "回声海螺",
+      "effect": "fish",
+      "bonus": 0.08,
+      "price": 50000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "贴近海螺能听见细细的浪声，老钓手总爱把它带在身边。",
+      "atlas": "antiques",
+      "art_box": [
+        1114,
+        25,
+        288,
+        310
+      ]
+    },
+    {
+      "id": "vase",
+      "name": "青瓷海纹瓶",
+      "effect": "rest",
+      "bonus": 2,
+      "price": 60000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "釉面有三道青浪，据说来自河湾最早的一炉瓷。",
+      "atlas": "antiques",
+      "art_box": [
+        76,
+        376,
+        218,
+        332
+      ]
+    },
+    {
+      "id": "clock",
+      "name": "倒走的怀表",
+      "effect": "find",
+      "bonus": 0.04,
+      "price": 100000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "表针向后走，表盖上有一圈被海水磨平的刻痕。",
+      "atlas": "antiques",
+      "art_box": [
+        376,
+        380,
+        323,
+        306
+      ]
+    },
+    {
+      "id": "crown",
+      "name": "珊瑚王冠",
+      "effect": "fish",
+      "bonus": 0.1,
+      "price": 180000,
+      "rarity": 4,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "几枝红珊瑚托着一颗珍珠，出水时仍像落霞一样亮。",
+      "atlas": "antiques",
+      "art_box": [
+        740,
+        385,
+        329,
+        312
+      ]
+    },
+    {
+      "id": "seed",
+      "name": "永春种匣",
+      "effect": "harvest",
+      "bonus": 0.08,
+      "price": 120000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "木匣合上仍有春草味，田里的老种匠认得这个花纹。",
+      "atlas": "antiques",
+      "art_box": [
+        1121,
+        383,
+        290,
+        310
+      ]
+    },
+    {
+      "id": "orb",
+      "name": "沉星珠",
+      "effect": "ore",
+      "bonus": 0.1,
+      "price": 240000,
+      "rarity": 4,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "流动的星光像一道矿脉，捧在手里却一点也不烫。",
+      "atlas": "antiques",
+      "art_box": [
+        44,
+        761,
+        275,
+        301
+      ]
+    },
+    {
+      "id": "map",
+      "name": "失落航图",
+      "effect": "find",
+      "bonus": 0.1,
+      "price": 260000,
+      "rarity": 4,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "褪色的水道尽头画着暗礁和一处没有名字的小岛。",
+      "atlas": "antiques",
+      "art_box": [
+        365,
+        743,
+        342,
+        326
+      ]
+    },
+    {
+      "id": "relic_mermaid_eye",
+      "name": "人鱼之眼",
+      "effect": "capture",
+      "bonus": 0.03,
+      "price": 65000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "青色镜片里是一道海影，老周说它能帮忙看清石料颜色。",
+      "atlas": "antiques",
+      "art_box": [
+        744,
+        734,
+        307,
+        333
+      ]
+    },
+    {
+      "id": "mirror",
+      "name": "流沙铜镜",
+      "effect": "quality",
+      "bonus": 0.05,
+      "price": 95000,
+      "rarity": 3,
+      "shape": "treasure",
+      "color": "d4b574",
+      "description": "镜里有细沙沿边缘缓缓滑落，像被封住的一隅河滩。",
+      "atlas": "antiques",
+      "art_box": [
+        1115,
+        734,
+        299,
+        327
+      ]
+    }
+  ],
+  "houses": [
+    {
+      "id": "ancestral",
+      "name": "万物行 · 祖传铺面阁楼",
+      "price": 0,
+      "area": 24,
+      "pets": 1,
+      "tanks": 1,
+      "decor": 3,
+      "rest": 8,
+      "description": "自有铺面与阁楼小床，永久免租"
+    },
+    {
+      "id": "room",
+      "name": "临街小单间",
+      "price": 56000,
+      "area": 18,
+      "pets": 1,
+      "tanks": 1,
+      "decor": 2,
+      "rest": 5,
+      "description": "18㎡ · 木床与小书桌 · 每周 ¥560"
+    },
+    {
+      "id": "cottage",
+      "name": "庭院小屋",
+      "price": 126000,
+      "area": 48,
+      "pets": 4,
+      "tanks": 4,
+      "decor": 6,
+      "rest": 10,
+      "description": "48㎡ · 花园、宠物角和展示墙 · 每周 ¥1260"
+    },
+    {
+      "id": "manor",
+      "name": "湖畔宅邸",
+      "price": 350000,
+      "area": 120,
+      "pets": 10,
+      "tanks": 10,
+      "decor": 12,
+      "rest": 18,
+      "description": "120㎡ · 独立水族室、宽敞客厅 · 每周 ¥3500"
+    }
+  ],
+  "boats": [
+    {
+      "id": "skiff",
+      "name": "轻便木舟",
+      "price": 90000,
+      "level": 1,
+      "range": 10
+    },
+    {
+      "id": "sloop",
+      "name": "沿岸帆船",
+      "price": 300000,
+      "level": 2,
+      "range": 40
+    },
+    {
+      "id": "cutter",
+      "name": "远洋探索船",
+      "price": 850000,
+      "level": 3,
+      "range": 120
+    }
+  ],
+  "routes": [
+    {
+      "id": "coast",
+      "name": "浅湾渔场",
+      "level": 1,
+      "depth": 0,
+      "km": 8,
+      "fee": 3000
+    },
+    {
+      "id": "reef",
+      "name": "珊瑚遗迹",
+      "level": 2,
+      "depth": 1,
+      "km": 35,
+      "fee": 7000
+    },
+    {
+      "id": "abyss",
+      "name": "迷雾远海",
+      "level": 3,
+      "depth": 2,
+      "km": 100,
+      "fee": 14000
+    },
+    {
+      "id": "star",
+      "name": "沉星海渊",
+      "level": 3,
+      "depth": 3,
+      "km": 115,
+      "fee": 15000
+    }
+  ],
+  "foods": [
+    {
+      "id": "bun",
+      "name": "热包子",
+      "price": 1500,
+      "hunger": 25,
+      "energy": 8,
+      "atlas": "sundries",
+      "art_box": [
+        29,
+        56,
+        258,
+        255
+      ]
+    },
+    {
+      "id": "meal",
+      "name": "田园定食",
+      "price": 4500,
+      "hunger": 55,
+      "energy": 25,
+      "atlas": "sundries",
+      "art_box": [
+        319,
+        84,
+        292,
+        205
+      ]
+    },
+    {
+      "id": "soup",
+      "name": "菌菇暖汤",
+      "price": 7000,
+      "hunger": 45,
+      "energy": 35,
+      "atlas": "sundries",
+      "art_box": [
+        635,
+        64,
+        294,
+        244
+      ]
+    },
+    {
+      "id": "feast",
+      "name": "海味炖饭",
+      "price": 12000,
+      "hunger": 90,
+      "energy": 50,
+      "atlas": "sundries",
+      "art_box": [
+        954,
+        68,
+        277,
+        242
+      ]
+    },
+    {
+      "id": "tea",
+      "name": "姜枣热茶",
+      "price": 1800,
+      "hunger": 10,
+      "energy": 16,
+      "health": 0,
+      "description": "出门前喝一盏，花得少，回精力。",
+      "atlas": "sundries",
+      "art_box": [
+        51,
+        382,
+        216,
+        215
+      ]
+    },
+    {
+      "id": "rice_roll",
+      "name": "竹香糯米卷",
+      "price": 3000,
+      "hunger": 40,
+      "energy": 15,
+      "health": 0,
+      "description": "垫肚子的便饭，适合预算紧时。",
+      "atlas": "sundries",
+      "art_box": [
+        314,
+        363,
+        313,
+        240
+      ]
+    },
+    {
+      "id": "fish_stew",
+      "name": "竹溪酸汤鱼",
+      "price": 6500,
+      "hunger": 48,
+      "energy": 22,
+      "health": 8,
+      "description": "酸汤开胃，顺带恢复少量健康。",
+      "atlas": "sundries",
+      "art_box": [
+        627,
+        376,
+        313,
+        227
+      ]
+    },
+    {
+      "id": "snow_porridge",
+      "name": "雪岭红果粥",
+      "price": 9500,
+      "hunger": 52,
+      "energy": 34,
+      "health": 12,
+      "description": "热粥恢复饱食、精力和少量健康。",
+      "atlas": "sundries",
+      "art_box": [
+        963,
+        372,
+        271,
+        227
+      ]
+    }
+  ],
+  "supplies": [
+    {
+      "id": "trap1",
+      "name": "竹编捕捉器",
+      "price": 2500,
+      "description": "常见幼崽适用 · 基础捕捉率",
+      "atlas": "sundries",
+      "art_box": [
+        33,
+        639,
+        252,
+        280
+      ]
+    },
+    {
+      "id": "trap2",
+      "name": "轻灵捕捉器",
+      "price": 9000,
+      "description": "捕捉率 +18% · 稀有幼崽更合适",
+      "atlas": "sundries",
+      "art_box": [
+        325,
+        649,
+        289,
+        268
+      ]
+    },
+    {
+      "id": "trap3",
+      "name": "星纹捕捉器",
+      "price": 23000,
+      "description": "捕捉率 +36% · 仍可能逃脱",
+      "atlas": "sundries",
+      "art_box": [
+        648,
+        650,
+        272,
+        267
+      ]
+    },
+    {
+      "id": "bait",
+      "name": "鱼饵 × 5",
+      "price": 1000,
+      "description": "鱼竿每次消耗一份",
+      "quantity": 5,
+      "atlas": "sundries",
+      "art_box": [
+        979,
+        681,
+        240,
+        223
+      ]
+    },
+    {
+      "id": "feed",
+      "name": "宠物与鱼粮",
+      "price": 2000,
+      "description": "给一只宠物或一个鱼缸喂食",
+      "quantity": 1,
+      "atlas": "sundries",
+      "art_box": [
+        29,
+        967,
+        250,
+        255
+      ]
+    },
+    {
+      "id": "medicine",
+      "name": "行旅伤药",
+      "price": 1800,
+      "quantity": 1,
+      "description": "快捷键 3 优先使用，恢复 28 HP",
+      "shape": "food"
+    }
+  ],
+  "tools": [
+    {
+      "id": "weapon",
+      "name": "狩猎弓",
+      "prices": [
+        20000,
+        90000,
+        280000
+      ]
+    },
+    {
+      "id": "axe",
+      "name": "伐木斧",
+      "prices": [
+        8000,
+        40000,
+        120000
+      ]
+    },
+    {
+      "id": "pickaxe",
+      "name": "矿镐",
+      "prices": [
+        15000,
+        60000,
+        180000
+      ]
+    },
+    {
+      "id": "rod",
+      "name": "钓竿",
+      "prices": [
+        6000,
+        30000,
+        90000
+      ]
+    },
+    {
+      "id": "net",
+      "name": "渔网",
+      "prices": [
+        10000,
+        45000,
+        150000
+      ]
+    }
+  ],
+  "materials": {
+    "wood": {
+      "name": "原木",
+      "price": 1500
+    },
+    "ore": {
+      "name": "铁矿",
+      "price": 2200
+    },
+    "glimmer": {
+      "name": "萤晶矿",
+      "price": 11000
+    },
+    "astral": {
+      "name": "陨星矿",
+      "price": 32000
+    }
+  },
+  "recipes": [
+    {
+      "id": "rug",
+      "name": "云绒地毯",
+      "slot": "decor",
+      "part": "fur",
+      "count": 2,
+      "materials": {
+        "wood": 6
+      },
+      "effect": "rest",
+      "bonus": 3,
+      "price": 50000
+    },
+    {
+      "id": "trophy",
+      "name": "月牙陈列架",
+      "slot": "decor",
+      "part": "fang",
+      "count": 2,
+      "materials": {
+        "wood": 4,
+        "ore": 2
+      },
+      "effect": "capture",
+      "bonus": 0.03,
+      "price": 65000
+    },
+    {
+      "id": "pendant",
+      "name": "觅矿项链",
+      "slot": "charm",
+      "part": "fang",
+      "count": 1,
+      "materials": {
+        "glimmer": 2
+      },
+      "effect": "ore",
+      "bonus": 0.06,
+      "price": 80000
+    },
+    {
+      "id": "bracelet",
+      "name": "丰收腕饰",
+      "slot": "charm",
+      "part": "fur",
+      "count": 1,
+      "materials": {
+        "ore": 4,
+        "wood": 4
+      },
+      "effect": "quality",
+      "bonus": 0.06,
+      "price": 65000
+    }
+  ],
+  "shop_icons": [
+    {
+      "id": "firstaid",
+      "atlas": "sundries",
+      "art_box": [
+        319,
+        978,
+        308,
+        237
+      ]
+    },
+    {
+      "id": "trail_pack",
+      "atlas": "sundries",
+      "art_box": [
+        627,
+        976,
+        302,
+        241
+      ]
+    }
+  ],
+  "crops": [
+    {
+      "id": "hay",
+      "name": "苜蓿牧草",
+      "habitat": "meadow",
+      "soil": "loam",
+      "level": 1,
+      "days": 2,
+      "yield": 8,
+      "price": 1200,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        7,
+        14,
+        294,
+        285
+      ]
+    },
+    {
+      "id": "carrot",
+      "name": "脆甜胡萝卜",
+      "habitat": "meadow",
+      "soil": "loam",
+      "level": 1,
+      "days": 2,
+      "yield": 5,
+      "price": 5500,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        319,
+        0,
+        304,
+        311
+      ]
+    },
+    {
+      "id": "woodherb",
+      "name": "金露草",
+      "habitat": "wild",
+      "soil": "loam",
+      "level": 1,
+      "days": 3,
+      "yield": 5,
+      "price": 7600,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        632,
+        0,
+        301,
+        303
+      ]
+    },
+    {
+      "id": "snowberry",
+      "name": "雪蜜莓",
+      "habitat": "snow",
+      "soil": "cold",
+      "level": 3,
+      "days": 3,
+      "yield": 5,
+      "price": 11500,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        945,
+        13,
+        308,
+        284
+      ]
+    },
+    {
+      "id": "aloe",
+      "name": "铜叶芦荟",
+      "habitat": "gobi",
+      "soil": "sand",
+      "level": 2,
+      "days": 3,
+      "yield": 6,
+      "price": 9300,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        7,
+        318,
+        294,
+        291
+      ]
+    },
+    {
+      "id": "melon",
+      "name": "蜜沙瓜",
+      "habitat": "desert",
+      "soil": "sand",
+      "level": 2,
+      "days": 3,
+      "yield": 4,
+      "price": 13800,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        321,
+        325,
+        299,
+        278
+      ]
+    },
+    {
+      "id": "lotus",
+      "name": "粉荷脆藕",
+      "habitat": "wetland",
+      "soil": "marsh",
+      "level": 2,
+      "days": 3,
+      "yield": 5,
+      "price": 10300,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        631,
+        315,
+        293,
+        299
+      ]
+    },
+    {
+      "id": "frost_bloom",
+      "name": "霜铃花",
+      "habitat": "snow",
+      "soil": "cold",
+      "level": 3,
+      "days": 4,
+      "yield": 4,
+      "price": 18500,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        946,
+        319,
+        304,
+        295
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "林红番茄",
+      "habitat": "wild",
+      "soil": "loam",
+      "level": 1,
+      "days": 3,
+      "yield": 6,
+      "price": 6300,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        4,
+        628,
+        291,
+        299
+      ]
+    },
+    {
+      "id": "taro",
+      "name": "芦湾香芋",
+      "habitat": "wetland",
+      "soil": "marsh",
+      "level": 2,
+      "days": 3,
+      "yield": 6,
+      "price": 8100,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        321,
+        632,
+        297,
+        298
+      ]
+    },
+    {
+      "id": "ice_cabbage",
+      "name": "冰心菜",
+      "habitat": "snow",
+      "soil": "cold",
+      "level": 3,
+      "days": 4,
+      "yield": 6,
+      "price": 12800,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        628,
+        640,
+        312,
+        287
+      ]
+    },
+    {
+      "id": "saffron",
+      "name": "岩绯花",
+      "habitat": "gobi",
+      "soil": "sand",
+      "level": 2,
+      "days": 4,
+      "yield": 5,
+      "price": 15000,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        951,
+        635,
+        286,
+        286
+      ]
+    },
+    {
+      "id": "date",
+      "name": "晨露椰枣",
+      "habitat": "desert",
+      "soil": "sand",
+      "level": 2,
+      "days": 4,
+      "yield": 6,
+      "price": 11800,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        960,
+        946,
+        293,
+        296
+      ]
+    },
+    {
+      "id": "aurora_lotus",
+      "name": "极光冰莲",
+      "habitat": "snow",
+      "soil": "cold",
+      "level": 4,
+      "days": 6,
+      "yield": 2,
+      "price": 120000,
+      "shape": "crop",
+      "atlas": "crops",
+      "art_box": [
+        960,
+        946,
+        293,
+        296
+      ]
+    }
+  ],
+  "farm_goods": [
+    {
+      "id": "milk",
+      "name": "山原鲜奶",
+      "price": 10500,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        73,
+        946,
+        156,
+        304
+      ]
+    },
+    {
+      "id": "wool",
+      "name": "洁净羊毛",
+      "price": 9000,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        314,
+        974,
+        310,
+        244
+      ]
+    },
+    {
+      "id": "egg",
+      "name": "牧场鸡蛋",
+      "price": 5200,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        629,
+        987,
+        308,
+        231
+      ]
+    },
+    {
+      "id": "duckegg",
+      "name": "芦湾鸭蛋",
+      "price": 7200,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        629,
+        987,
+        308,
+        231
+      ]
+    },
+    {
+      "id": "goatmilk",
+      "name": "岩羊鲜奶",
+      "price": 13800,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        73,
+        946,
+        156,
+        304
+      ]
+    },
+    {
+      "id": "camelmilk",
+      "name": "驼乳",
+      "price": 18800,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        73,
+        946,
+        156,
+        304
+      ]
+    },
+    {
+      "id": "truffle",
+      "name": "林下松露",
+      "price": 15800,
+      "shape": "produce",
+      "atlas": "crops",
+      "art_box": [
+        632,
+        0,
+        301,
+        303
+      ]
+    },
+    {
+      "id": "golden_wool",
+      "name": "黄金羊毛",
+      "price": 38000,
+      "shape": "produce"
+    }
+  ],
+  "livestock": [
+    {
+      "id": "cow",
+      "name": "花斑奶牛",
+      "habitat": "meadow",
+      "level": 1,
+      "feed": 2,
+      "produce": "milk",
+      "female_only": true,
+      "build": 1.12,
+      "shape": "cow",
+      "price": 51000,
+      "maturity": 2,
+      "gestation": 2,
+      "atlas": "livestock",
+      "art_box": [
+        15,
+        10,
+        410,
+        422
+      ]
+    },
+    {
+      "id": "farm_sheep",
+      "name": "团绒绵羊",
+      "habitat": "snow",
+      "level": 1,
+      "feed": 1,
+      "produce": "wool",
+      "female_only": false,
+      "build": 0.97,
+      "shape": "farm_sheep",
+      "price": 45500,
+      "maturity": 2,
+      "gestation": 2,
+      "atlas": "livestock",
+      "art_box": [
+        469,
+        34,
+        386,
+        384
+      ]
+    },
+    {
+      "id": "hen",
+      "name": "芦花鸡",
+      "habitat": "meadow",
+      "level": 1,
+      "feed": 1,
+      "produce": "egg",
+      "female_only": true,
+      "build": 0.7,
+      "shape": "hen",
+      "price": 45500,
+      "maturity": 2,
+      "gestation": 2,
+      "atlas": "livestock",
+      "art_box": [
+        944,
+        19,
+        348,
+        410
+      ]
+    },
+    {
+      "id": "alpaca",
+      "name": "银绒羊驼",
+      "habitat": "snow",
+      "level": 2,
+      "feed": 2,
+      "produce": "wool",
+      "female_only": false,
+      "build": 1.14,
+      "shape": "alpaca",
+      "price": 65000,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        1408,
+        6,
+        326,
+        428
+      ]
+    },
+    {
+      "id": "duck",
+      "name": "青颈鸭",
+      "habitat": "wetland",
+      "level": 2,
+      "feed": 1,
+      "produce": "duckegg",
+      "female_only": true,
+      "build": 0.75,
+      "shape": "duck",
+      "price": 59500,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        34,
+        469,
+        378,
+        409
+      ]
+    },
+    {
+      "id": "camel",
+      "name": "沙铃驼",
+      "habitat": "desert",
+      "level": 3,
+      "feed": 3,
+      "produce": "camelmilk",
+      "female_only": true,
+      "build": 1.22,
+      "shape": "camel",
+      "price": 84500,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        462,
+        449,
+        411,
+        435
+      ]
+    },
+    {
+      "id": "goat",
+      "name": "岩地山羊",
+      "habitat": "gobi",
+      "level": 2,
+      "feed": 2,
+      "produce": "goatmilk",
+      "female_only": true,
+      "build": 1.03,
+      "shape": "goat",
+      "price": 65000,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        905,
+        450,
+        393,
+        429
+      ]
+    },
+    {
+      "id": "pig",
+      "name": "圆鼻香猪",
+      "habitat": "wild",
+      "level": 2,
+      "feed": 2,
+      "produce": "truffle",
+      "female_only": false,
+      "build": 0.95,
+      "shape": "pig",
+      "price": 65000,
+      "maturity": 3,
+      "gestation": 3,
+      "atlas": "livestock",
+      "art_box": [
+        1352,
+        499,
+        383,
+        365
+      ]
+    }
+  ],
+  "residents": [
+    {
+      "id": "captain",
+      "name": "阮船长",
+      "role": "港区领航员",
+      "region": "harbor",
+      "line": "海上的浅色水面常有暗礁。去岛上交货之前，先瞧一眼船况。",
+      "tasks": [
+        "survey",
+        "sail",
+        "fish"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        76,
+        3,
+        272,
+        412
+      ]
+    },
+    {
+      "id": "farmer",
+      "name": "孟婶",
+      "role": "农庄管事",
+      "region": "market",
+      "line": "西边出了镇就是农庄。先开块沃土种牧草，牛羊过夜才有吃的。",
+      "tasks": [
+        "ranch",
+        "wood",
+        "hay"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        495,
+        8,
+        260,
+        406
+      ]
+    },
+    {
+      "id": "vendor",
+      "name": "苏玛",
+      "role": "周游集市的商客",
+      "region": "civic",
+      "line": "野外采到第一粒种子先留着。种成一茬，收成和留种都能攒起来。",
+      "tasks": [
+        "fruit",
+        "carrot",
+        "taro"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        912,
+        3,
+        271,
+        411
+      ]
+    },
+    {
+      "id": "archive",
+      "name": "许书岚",
+      "role": "镇志馆管理员",
+      "region": "civic",
+      "line": "我想把湿地、戈壁和沙海也写进镇志。你去走一遭，记下看到的路。",
+      "tasks": [
+        "wetland",
+        "gobi",
+        "desert"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        125,
+        418,
+        200,
+        416
+      ]
+    },
+    {
+      "id": "carpenter",
+      "name": "石阿栓",
+      "role": "木匠",
+      "region": "harbor",
+      "line": "码头扶栏又被潮水冲歪了。要是有多余的原木，我正好用得上。",
+      "tasks": [
+        "wood",
+        "ore",
+        "survey"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        477,
+        418,
+        284,
+        416
+      ]
+    },
+    {
+      "id": "elder",
+      "name": "陆老伯",
+      "role": "祠堂志愿者",
+      "region": "market",
+      "line": "镇务街每三十天开一回议事会。平常替邻里做的事，大家都记得。",
+      "tasks": [
+        "fruit",
+        "ranch",
+        "meadow"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        920,
+        422,
+        231,
+        412
+      ]
+    },
+    {
+      "id": "courier",
+      "name": "白小禾",
+      "role": "临川信使",
+      "region": "civic",
+      "line": "信件跟货物都得按时送到。出远门前，记得准备补给。",
+      "tasks": [
+        "snow",
+        "meadow",
+        "wood"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        61,
+        838,
+        260,
+        415
+      ]
+    },
+    {
+      "id": "clerk",
+      "name": "程文阙",
+      "role": "镇务所干事",
+      "region": "civic",
+      "line": "办完委托可以找我登记。指望升任镇长，先从几桩小事做起。",
+      "tasks": [
+        "ranch",
+        "milk",
+        "carrot"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        504,
+        836,
+        218,
+        417
+      ]
+    },
+    {
+      "id": "herbalist",
+      "name": "叶南音",
+      "role": "行脚药师",
+      "region": "market",
+      "line": "金露草长在竹影林。雪岭的霜铃花要用冻土，搬回温热的沃土可不行。",
+      "tasks": [
+        "fruit",
+        "woodherb",
+        "snow"
+      ],
+      "atlas": "residents",
+      "art_box": [
+        902,
+        836,
+        300,
+        417
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "katana",
+      "names": [
+        "青竹太刀",
+        "翠影长刀",
+        "烬虎绝影刀"
+      ],
+      "damage": [
+        18,
+        34,
+        56
+      ],
+      "posture": 1.1,
+      "speed": 1,
+      "ranged": false,
+      "skill": "居合·一闪",
+      "prices": [
+        12000,
+        48000,
+        120000
+      ]
+    },
+    {
+      "id": "hammer",
+      "names": [
+        "磐石铁锤",
+        "裂谷战锤",
+        "熔岩霸王锤"
+      ],
+      "damage": [
+        32,
+        58,
+        92
+      ],
+      "posture": 1.85,
+      "speed": 1.5,
+      "ranged": false,
+      "skill": "震地崩山",
+      "prices": [
+        12000,
+        48000,
+        120000
+      ]
+    },
+    {
+      "id": "bow",
+      "names": [
+        "白桦猎弓",
+        "追风连弩",
+        "苍穹雷鸣弓"
+      ],
+      "damage": [
+        22,
+        40,
+        66
+      ],
+      "posture": 0.85,
+      "speed": 1.1,
+      "ranged": true,
+      "skill": "落星箭雨",
+      "prices": [
+        12000,
+        48000,
+        120000
+      ]
+    },
+    {
+      "id": "daggers",
+      "names": [
+        "柳叶双刺",
+        "寒鸦双刃",
+        "霜魄龙牙刺"
+      ],
+      "damage": [
+        13,
+        24,
+        40
+      ],
+      "posture": 0.9,
+      "speed": 0.65,
+      "ranged": false,
+      "skill": "雾隐突袭",
+      "prices": [
+        12000,
+        48000,
+        120000
+      ]
+    },
+    {
+      "id": "gun",
+      "names": [
+        "青铜火铳",
+        "灵纹连铳",
+        "天工万象符铳"
+      ],
+      "damage": [
+        14,
+        22,
+        32
+      ],
+      "posture": 1,
+      "speed": 1.0,
+      "ranged": true,
+      "skill": "乾坤镇妖阵",
+      "prices": [
+        12000,
+        48000,
+        120000
+      ]
+    }
+  ],
+  "bosses": [
+    {
+      "id": "wild",
+      "name": "千年竹君 · 烬纹虎王",
+      "hp": 650,
+      "posture": 180,
+      "cash": 220000,
+      "damage": 13,
+      "stars": 1,
+      "moves": [
+        "claw",
+        "fan",
+        "thrust",
+        "spikes",
+        "roar"
+      ],
+      "rewards": [
+        "tiger_jade",
+        "tiger_recipe",
+        "tiger_food"
+      ]
+    },
+    {
+      "id": "wetland",
+      "name": "雾泽妖皇 · 覆舟巨鳌",
+      "hp": 980,
+      "posture": 260,
+      "cash": 350000,
+      "damage": 16,
+      "stars": 2,
+      "moves": [
+        "ring",
+        "sweep",
+        "charge",
+        "spin",
+        "ring"
+      ],
+      "rewards": [
+        "dragon_pearl",
+        "aquarium_recipe",
+        "turtle_food"
+      ]
+    },
+    {
+      "id": "meadow",
+      "name": "苍穹霸主 · 雷鸣狮鹫",
+      "hp": 1350,
+      "posture": 300,
+      "cash": 500000,
+      "damage": 18,
+      "stars": 3,
+      "moves": [
+        "fan",
+        "dive",
+        "thrust",
+        "lightning",
+        "vortex"
+      ],
+      "rewards": [
+        "mount_whistle",
+        "bow_recipe",
+        "golden_ram"
+      ]
+    },
+    {
+      "id": "gobi",
+      "name": "裂谷暴君 · 熔岩铁甲蝎",
+      "hp": 1800,
+      "posture": 380,
+      "cash": 750000,
+      "damage": 22,
+      "stars": 4,
+      "moves": [
+        "wave",
+        "fan",
+        "spikes",
+        "laser",
+        "sweep"
+      ],
+      "rewards": [
+        "emperor_jade",
+        "hammer_recipe",
+        "astral_ore"
+      ]
+    },
+    {
+      "id": "snow",
+      "name": "凛冬古龙 · 霜魄冰螭",
+      "hp": 2300,
+      "posture": 420,
+      "cash": 1000000,
+      "damage": 24,
+      "stars": 5,
+      "moves": [
+        "ring",
+        "sweep",
+        "pillars",
+        "blizzard",
+        "ring"
+      ],
+      "rewards": [
+        "cold_jade",
+        "daggers_recipe",
+        "aurora_seed"
+      ]
+    },
+    {
+      "id": "desert",
+      "name": "楼兰残影 · 黄金沙暴巨像",
+      "hp": 3200,
+      "posture": 520,
+      "cash": 1600000,
+      "damage": 28,
+      "stars": 6,
+      "moves": [
+        "vortex",
+        "matrix",
+        "slam",
+        "lasers",
+        "wheel"
+      ],
+      "rewards": [
+        "gold_seal",
+        "gun_recipe",
+        "sea_scroll"
+      ]
+    }
+  ],
+  "shrine_buffs": [
+    {
+      "id": "thunder",
+      "name": "惊雷斩",
+      "description": "第三段追加落雷"
+    },
+    {
+      "id": "blood",
+      "name": "饮血反",
+      "description": "弹反回复 6 HP"
+    },
+    {
+      "id": "bone",
+      "name": "碎骨劲",
+      "description": "架势伤害 +35%"
+    },
+    {
+      "id": "empty",
+      "name": "空明剑",
+      "description": "满血普攻发剑气"
+    },
+    {
+      "id": "hunt",
+      "name": "狂猎契约",
+      "description": "掉落价值 +40%，受伤 +20%"
+    },
+    {
+      "id": "wind",
+      "name": "流风步",
+      "description": "翻滚冷却减少 20%"
+    },
+    {
+      "id": "spring",
+      "name": "回春息",
+      "description": "聚气额外恢复 10 HP"
+    },
+    {
+      "id": "iron",
+      "name": "铁衣",
+      "description": "受伤减少 15%"
+    },
+    {
+      "id": "flow",
+      "name": "聚灵",
+      "description": "每次近战额外积攒 4 灵气"
+    },
+    {
+      "id": "harvest",
+      "name": "丰饶",
+      "description": "战利品价值 +20%"
+    },
+    {
+      "id": "keen",
+      "name": "鹰眼",
+      "description": "远程伤害 +20%"
+    },
+    {
+      "id": "fire",
+      "name": "焰心",
+      "description": "战技伤害 +25%"
+    }
+  ],
+  "revival_bundles": [
+    {
+      "id": "forest",
+      "name": "林溪百味包",
+      "reward": "修复矿道手推车 · 中心街/农庄/竹影林免费往返",
+      "needs": {
+        "wood": 10,
+        "berries": 3,
+        "fresh_fish": 3,
+        "boar_fang": 2
+      }
+    },
+    {
+      "id": "farm",
+      "name": "良田牧歌包",
+      "reward": "自动滴灌 +0.2 生长 · 牧草消耗 -25%",
+      "needs": {
+        "fine_wheat": 10,
+        "carrot": 5,
+        "milk": 3,
+        "variant_crop": 2
+      }
+    },
+    {
+      "id": "forge",
+      "name": "巧匠神兵包",
+      "reward": "星陨高炉 · +9 突破/副词条重铸 · 锻造费 -15%",
+      "needs": {
+        "ore": 20,
+        "glimmer": 5,
+        "astral": 2,
+        "perfect_part": 2
+      }
+    },
+    {
+      "id": "lantern",
+      "name": "奇石古韵包",
+      "reward": "夜市花灯长廊 · 展台 +3 · 收藏家溢价 +20%",
+      "needs": {
+        "fine_jade": 1,
+        "antique": 1,
+        "star_decor": 1
+      }
+    },
+    {
+      "id": "voyage",
+      "name": "潮平远航包",
+      "reward": "远洋灯塔 · 航损 -40% · 航速 +20% · 沉星海渊",
+      "needs": {
+        "sea_fish": 5,
+        "sea_treasure": 1,
+        "charts": 2
+      }
+    },
+    {
+      "id": "wild",
+      "name": "荒野镇岳包",
+      "reward": "镇岳金碑 · 收购/展台价格 +15% · 竞选支持 +35%",
+      "needs": {
+        "boss_marks": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "_unit": "数值均为 ×100 后的整数分（元*100），显示时除以100",
+  "days": 28,
+  "daily_ap": 4,
+  "initial_cash": 50000,
+  "initial_debt": 1800000,
+  "inventory_capacity": 12,
+  "interest_rate": 0.0015,
+  "daily_maintenance": 500,
+  "jade": {
+    "base_price": 180000,
+    "shelf_size": 4,
+    "refresh_daily": 2,
+    "buy_batch": 5,
+    "inspect_batch": 3,
+    "cut_batch": 2,
+    "inspect_fee": 10000,
+    "pro_inspect_fee": 35000,
+    "holding_fee": 500,
+    "resale_factor": 0.85,
+    "quality_values": [
+      45000,
+      100000,
+      200000,
+      350000,
+      600000
+    ],
+    "weight_range": [
+      8,
+      16
+    ]
+  },
+  "wheat": {
+    "days": 3,
+    "plots": 3,
+    "max_plots": 12,
+    "seed_cost": 12000,
+    "yield": 8,
+    "unit_price": 2800,
+    "sale_factor": 0.95,
+    "shelf_life": 10,
+    "mature_patience": 2,
+    "fertilize_cost": 4000,
+    "quality_chance": {
+      "fine": 0.35,
+      "superior": 0.12
+    }
+  },
+  "relic": {
+    "mermaid_eye": {
+      "price": 65000,
+      "research_fee": 20000,
+      "resale": 40000,
+      "hint": "镜片似乎能看见石料内部的折射",
+      "slot": "observation",
+      "research_required": true,
+      "daily_uses": 1
+    }
+  },
+  "grain": {
+    "base_index": 10000,
+    "volatility": 0.03,
+    "limit": 0.06,
+    "shock_limit": 0.15,
+    "open_share": 0.5,
+    "base_supply": 100,
+    "base_demand": 100,
+    "supply_price_elasticity": 0.6
+  },
+  "futures": {
+    "multiplier": 10,
+    "margin_rate": 0.333,
+    "maintenance_rate": 0.15,
+    "warning_ratio": 1.3,
+    "fee_rate": 0.001,
+    "liquidation_fee": 0.005,
+    "slippage": 0.01,
+    "durations_days": [
+      3,
+      7,
+      14
+    ],
+    "default_duration": 3,
+    "max_notional": 1000000,
+    "risk_fund": 5000000,
+    "fund_threshold": 1000000
+  },
+  "market": {
+    "dealer_cash": 3000000,
+    "dealer_capacity": 12,
+    "daily_buy_budget": 1500000,
+    "export_budget": 1200000,
+    "wheat_daily_demand": 6
+  },
+  "events": [
+    {
+      "id": "event_south_drought",
+      "title": "南部持续干旱",
+      "duration_days": 4,
+      "severity": "major",
+      "advance_notice": "研究员苏闻：气象台警告南部降水偏少。",
+      "tags": [
+        "weather",
+        "agriculture",
+        "grain"
+      ],
+      "effects": {
+        "grain_supply": -0.25,
+        "grain_demand": 0.08,
+        "wheat_growth": -0.2,
+        "wheat_quality": -0.1
+      }
+    },
+    {
+      "id": "event_early_harvest",
+      "title": "丰收季提前",
+      "duration_days": 3,
+      "severity": "normal",
+      "advance_notice": "农会简报：秋季作物长势好于往年。",
+      "tags": [
+        "agriculture",
+        "grain"
+      ],
+      "effects": {
+        "grain_supply": 0.15,
+        "grain_demand": -0.05,
+        "wheat_growth": 0.05
+      }
+    },
+    {
+      "id": "event_city_festival",
+      "title": "城市庆典",
+      "duration_days": 3,
+      "severity": "normal",
+      "advance_notice": "商会公告：本周末举办城市庆典。",
+      "tags": [
+        "grain"
+      ],
+      "effects": {
+        "grain_supply": 0.0,
+        "grain_demand": 0.1
+      }
+    }
+  ],
+  "npc": {
+    "lao_zhou": {
+      "cash": 2500000,
+      "capacity": 12,
+      "daily_budget": 800000,
+      "stock": 4
+    },
+    "chen_shu": {
+      "daily_out": 30
+    }
+  },
+  "debt_installments": [
+    {
+      "day": 7,
+      "cumulative": 180000
+    },
+    {
+      "day": 14,
+      "cumulative": 700000
+    },
+    {
+      "day": 28,
+      "cumulative": 1800000
+    }
+  ]
+}

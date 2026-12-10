@@ -1,0 +1,42 @@
+{
+  "version": "0.4.0",
+  "platform": "Windows x86_64",
+  "engine": "Godot 4.5.1 GL Compatibility",
+  "archive": "/Users/a1234/project/game_dev/builds/Wanwujieshi-v0.4.0-windows-x64.zip",
+  "archive_bytes": 90563972,
+  "sha256": "66117fdd80b7807862cfa319c18760e6d9d1d67dcfe4f5ddb9e50dd7f68337cd",
+  "files": {
+    "Wanwujieshi.exe": {
+      "bytes": 96725504,
+      "sha256": "78ccc576e8f8bffd7ef6ad6f36ebd72a41e609a1052225a55b3407c96ea84065"
+    },
+    "Wanwujieshi.pck": {
+      "bytes": 56678516,
+      "sha256": "f1ae132da77ce2a29c160f7640559e99c49e5ad916308c30738db84d0e6112df"
+    },
+    "README-先读我.txt": {
+      "bytes": 1736,
+      "sha256": "3feb269ec91f3c03c5d27a6f02c57394087b4eba5aecb1575fab689743512e66"
+    },
+    "Diagnose.bat": {
+      "bytes": 186,
+      "sha256": "45a4be76e4ebef2ec2db8e857b6fa81a8dba309456c672274f7080348f7e987d"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 102529,
+      "sha256": "3416c67ff0bb360b29c9622433ab696073508879970845bc3744bfe746eefcdb"
+    }
+  },
+  "source_tests": {
+    "passed": 1425,
+    "failed": 0
+  },
+  "standalone_pack_tests": {
+    "passed": 58,
+    "failed": 0
+  },
+  "zip_crc": "passed",
+  "extracted_hashes": "passed",
+  "windows_native_tested": false,
+  "extracted_verification_directory": "/var/folders/f9/q81yn9m968lbhtbp5rn_5n0w0000gn/T/wanwujieshi-win-v04-extracted-9y5ldico"
+}
